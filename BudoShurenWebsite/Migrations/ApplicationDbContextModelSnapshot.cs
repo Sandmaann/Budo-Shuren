@@ -109,6 +109,58 @@ namespace BudoShurenWebsite.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Data.GalerieEintrag", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<bool>("Aikido")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Beschreibung")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Bujinkan")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("EntryCreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EntryCreationDateUTC")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Genbukan")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Home")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ImageCreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("ImageDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ImagePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Titel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Untertitel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ID")
+                        .IsUnique();
+
+                    b.ToTable("Galerie", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
