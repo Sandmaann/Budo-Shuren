@@ -109,6 +109,28 @@ namespace BudoShurenWebsite.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.Abteilung", b =>
+                {
+                    b.Property<string>("ID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Abteilungsleiter")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ID")
+                        .IsUnique();
+
+                    b.ToTable("Abteilungen", (string)null);
+                });
+
             modelBuilder.Entity("BudoShurenWebsite.Models.AppointmentData", b =>
                 {
                     b.Property<int>("Id")
@@ -182,6 +204,40 @@ namespace BudoShurenWebsite.Migrations
                         .IsUnique();
 
                     b.ToTable("Appointments", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.EmailSetting", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SmtpPassword")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SmtpPort")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SmtpServer")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SmtpUser")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ID")
+                        .IsUnique();
+
+                    b.ToTable("EmailSettings", (string)null);
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.GalerieEintrag", b =>
