@@ -38,6 +38,13 @@ namespace BudoShurenWebsite.Data
                 {
                     foreach (var user in users)
                     {
+                        //user NICHT anzeigen wenn er "neu" ist - dafür gibts jetzt eine eigene Ansicht!
+
+                        if(user.Verified == false)
+                        {
+                            continue;
+                        }
+
                         //User nach Rolle filtern. Admins und Abteilungsleiter dürfen alle sehen, alle anderen nur eigene Daten
                         //if (Global.Roles.IsAdmin(currentUser.Roles) || Global.Roles.IsAbteilungsleiter(currentUser.Roles))
                         //{
