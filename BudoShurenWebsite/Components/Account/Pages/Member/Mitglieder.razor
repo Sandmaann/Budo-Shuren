@@ -51,30 +51,20 @@
                 </GridTemplates>
 
                 <GridColumns>
-
-                    <GridColumn Field=@nameof(UserWithRoles.Verified) HeaderText="" Width="120" AllowEditing="false">
+                    <GridColumn Visible="AllowEditing" Field=@nameof(UserWithRoles.Verified) HeaderText="" Width="120" AllowEditing="false">
                         <Template>
                             @{
                                 UserWithRoles user = (context as UserWithRoles)!;
-                                if (user.User.Verified == false)
-                                {
-                                    <button @onclick="(args) => userAktivierenClick(args,user)" class="font-yuji h-8 transform bg-primary px-4 text-center font-normal leading-tight tracking-widest text-white transition duration-150 ease-in-out hover:bg-black active:scale-90">
-                                        <span class="text-center text-xs text-white">Aktivieren</span>
-                                    </button>
-                                }
-                                else if (user.User.Verified == true && Roles.IsAdmin(user?.Roles ?? default!) == false)
-                                {
-                                    <button @onclick="(args) => userDeaktivierenClick(args,user)" class="font-yuji h-8 transform bg-transparent px-2 text-center font-normal leading-tight tracking-widest text-white transition duration-150 ease-in-out hover:bg-error active:scale-90">
-                                        <span class="text-center text-xs text-black">Deaktivieren</span>
-                                    </button>
-                                }
+                                <button @onclick="(args) => userDeaktivierenClick(args,user)" class="font-yuji h-8 transform bg-transparent px-2 text-center font-normal leading-tight tracking-widest text-white transition duration-150 ease-in-out hover:bg-error active:scale-90">
+                                    <span class="text-center text-xs text-black">Deaktivieren</span>
+                                </button>
                             }
                         </Template>
                         <EditTemplate>
                         </EditTemplate>
                     </GridColumn>
 
-                    <GridColumn Visible="IsAdmin" Field=@nameof(UserWithRoles.Verified) HeaderText="Aktiv" AllowSearching="true" Width="75" EditType="EditType.DropDownEdit">
+@*                     <GridColumn Visible="IsAdmin" Field=@nameof(UserWithRoles.Verified) HeaderText="Aktiv" AllowSearching="true" Width="75" EditType="EditType.DropDownEdit">
                         <EditTemplate>
                             <SfDropDownList ID="Verified" TValue="string" TItem="string"
                                             Placeholder="Aktiver Zugang"
@@ -83,7 +73,8 @@
                                 <DropDownListFieldSettings Value="Verified"></DropDownListFieldSettings>
                             </SfDropDownList>
                         </EditTemplate>
-                    </GridColumn>
+                    </GridColumn> *@
+
                     <GridColumn Field=@nameof(UserWithRoles.Vorname) HeaderText="Vorname" AllowSearching="true" Width="120"></GridColumn>
                     <GridColumn Field=@nameof(UserWithRoles.Name) HeaderText="Nachname" AllowSearching="true" Width="150"></GridColumn>
                     <GridColumn Field=@nameof(UserWithRoles.UserName) AllowEditing="false" AllowSearching="true" IsPrimaryKey="true" HeaderText="E-Mail Adresse" Width="150"></GridColumn>
@@ -133,7 +124,7 @@
                         @foreach (var entry in VisitorsPerPage)
                         {
                             <tr>
-                                <td class="font-ptsans border-b px-4 py-2 text-sm font-normal tracking-wider text-black">@entry.Key</td>
+                                <td class="font-ptsans max-w-screen-md text-wrap border-b px-4 py-2 text-sm font-normal tracking-wider text-black">@entry.Key</td>
                                 <td class="font-ptsans border-b px-4 py-2 text-center text-sm font-normal tracking-wider text-black">@entry.Value.UniqueVisitors</td>
                                 <td class="font-ptsans border-b px-4 py-2 text-center text-sm font-normal tracking-wider text-black">@entry.Value.TotalVisits</td>
                             </tr>
@@ -144,7 +135,6 @@
         </div>
     </div>
 </div>
-
 
 @code {
     private UserWithRoles? currentUser = default!;
@@ -167,72 +157,6 @@
     private int UniqueVisitors { get; set; } = 0;
     private Dictionary<string, (int UniqueVisitors, int TotalVisits)> VisitorsPerPage = new Dictionary<string, (int UniqueVisitors, int TotalVisits)>();
 
-    private async void userAktivierenClick(Microsoft.AspNetCore.Components.Web.MouseEventArgs args, UserWithRoles userWithRoles)
-    {
-        try
-        {
-            if (currentUser == null)
-            {
-                errorMessage = "Internes Problem...";
-                return;
-            }
-
-            //ggf. nochmal Berechtigungen prüfen
-            if (currentUser.Abteilung != userWithRoles.Abteilung)
-            {
-                errorMessage = "Du bist nicht berechtigt, diesen Benutzer zu aktivieren.";
-                Logger.LogWarning($"User {currentUser.UserName} darf andere User nicht aktivieren (Abteilung)");
-                return;
-            }
-
-            if (Roles.IsAbteilungsleiter(currentUser.Roles) == false &&
-                Roles.IsAdmin(currentUser.Roles) == false)
-            {
-                errorMessage = "Du bist nicht berechtigt, diesen Benutzer zu aktivieren.";
-                Logger.LogWarning($"User {currentUser.UserName} darf andere User nicht aktivieren (Benutzerrolle)");
-                return;
-            }
-
-            //Kurz nachfragen ob wirklich aktiviert werden soll
-            bool confirm = await JSRuntime.InvokeAsync<bool>("confirm",
-                $"Möchtest du den Benutzer {userWithRoles.Vorname} {userWithRoles.Name}, {userWithRoles.UserName} wirklich für den Zugang zur Budo Shuren Webseite freischalten?");
-            if (confirm)
-            {
-                var user = userWithRoles.User;
-
-                user.Verified = true;
-                user.VerifiedBy = currentUser?.UserName ?? "Unbekannt";
-                user.VerifiedAt = DateTime.Now;
-
-                await UserManager.UpdateAsync(user);
-
-                var roles = await UserManager.GetRolesAsync(user);
-                if (roles.Contains(Roles.Gast))
-                {
-                    await UserManager.RemoveFromRoleAsync(user, Roles.Gast);
-                    await UserManager.AddToRoleAsync(user, Roles.Mitglied);
-                }
-                else if (roles.Any() == false)
-                {
-                    await UserManager.AddToRoleAsync(user, Roles.Mitglied);
-                }
-
-                if (user.Email != null)
-                    await EmailSender.SendAccountVerifiedInfoAsync(user, user.Email);
-                else
-                {
-                    Logger.LogWarning($"User {user.UserName} hat keine E-Mail Adresse hinterlegt. Es wurde keine Account-Verified-E-Mail versendet.");
-                }
-
-                NavigationManager.NavigateTo(NavigationManager.Uri, true);
-            }
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Fehler beim Aktivieren des Benutzers");
-            errorMessage = "Der Benutzer konnte nicht aktiviert werden: " + ex.Message;
-        }
-    }
 
     private async void userDeaktivierenClick(Microsoft.AspNetCore.Components.Web.MouseEventArgs args, UserWithRoles userWithRoles)
     {
