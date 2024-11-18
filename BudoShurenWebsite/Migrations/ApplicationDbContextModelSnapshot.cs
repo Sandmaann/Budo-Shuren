@@ -386,6 +386,10 @@ namespace BudoShurenWebsite.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Quellenangabe")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Sortierung")
                         .HasColumnType("int");
 
