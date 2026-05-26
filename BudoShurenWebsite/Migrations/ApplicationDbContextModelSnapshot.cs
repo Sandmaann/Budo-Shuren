@@ -445,6 +445,177 @@ namespace BudoShurenWebsite.Migrations
                     b.ToTable("Visit", (string)null);
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenBeitrag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("Erstellt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErstelltVon")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("Geaendert")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GeaendertVon")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("HeadlineAnekdote")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("HeadlineTitel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("KategorieId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MetaBeschreibung")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("MetaTitel")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titel")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("Veroeffentlicht")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("KategorieId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("WissenBeitraege", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenBlock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AltText")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("BeitragId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BildId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BildPosition")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("ListenItemsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Sortierung")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TextInhalt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Typ")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UntertitelText")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeitragId");
+
+                    b.HasIndex("BildId");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.ToTable("WissenBloecke", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenKategorie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AbteilungId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AbteilungId");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.ToTable("WissenKategorien", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Allgemein",
+                            Slug = "allgemein",
+                            SortOrder = 0
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -596,6 +767,45 @@ namespace BudoShurenWebsite.Migrations
                     b.Navigation("DbImage");
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenBeitrag", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.WissenKategorie", "Kategorie")
+                        .WithMany("Beitraege")
+                        .HasForeignKey("KategorieId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Kategorie");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenBlock", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.WissenBeitrag", "Beitrag")
+                        .WithMany("Bloecke")
+                        .HasForeignKey("BeitragId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BudoShurenWebsite.Models.DbImage", "Bild")
+                        .WithMany()
+                        .HasForeignKey("BildId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Beitrag");
+
+                    b.Navigation("Bild");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenKategorie", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Abteilung", "Abteilung")
+                        .WithMany()
+                        .HasForeignKey("AbteilungId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Abteilung");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -652,6 +862,16 @@ namespace BudoShurenWebsite.Migrations
                     b.Navigation("GalerieEintrag");
 
                     b.Navigation("Neuigkeit");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenBeitrag", b =>
+                {
+                    b.Navigation("Bloecke");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.WissenKategorie", b =>
+                {
+                    b.Navigation("Beitraege");
                 });
 #pragma warning restore 612, 618
         }
