@@ -533,6 +533,13 @@ namespace BudoShurenWebsite.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<bool>("BannerAusblenden")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("BannerTitel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("BeitragId")
                         .HasColumnType("int");
 
@@ -551,6 +558,9 @@ namespace BudoShurenWebsite.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("TextInhalt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TextInhalt2")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Typ")
