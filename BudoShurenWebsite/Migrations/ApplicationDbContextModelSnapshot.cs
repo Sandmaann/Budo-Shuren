@@ -359,6 +359,9 @@ namespace BudoShurenWebsite.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
+                    b.Property<DateTime?>("Ablaufdatum")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Beschreibung")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -375,6 +378,9 @@ namespace BudoShurenWebsite.Migrations
                     b.Property<string>("EntryCreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IstStandardneuigkeit")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastChange")
                         .HasColumnType("datetime2");
