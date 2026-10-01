@@ -1030,6 +1030,50 @@ namespace BudoShurenWebsite.Migrations
                     b.ToTable("Veranstaltungen", (string)null);
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungNachricht", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AnInfoAdressen")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("AnzahlEmpfaenger")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Art")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Betreff")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ErstelltVon")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("GesendetUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("InhaltMarkdown")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VeranstaltungId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeranstaltungId", "GesendetUtc");
+
+                    b.ToTable("VeranstaltungNachrichten", (string)null);
+                });
+
             modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", b =>
                 {
                     b.Property<int>("Id")
@@ -1563,6 +1607,17 @@ namespace BudoShurenWebsite.Migrations
                     b.Navigation("Abteilung");
 
                     b.Navigation("Bild");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungNachricht", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", "Veranstaltung")
+                        .WithMany()
+                        .HasForeignKey("VeranstaltungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veranstaltung");
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", b =>
