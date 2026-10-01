@@ -622,6 +622,445 @@ namespace BudoShurenWebsite.Migrations
                     b.ToTable("Neuigkeiten", (string)null);
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.Anmeldung", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AdminGesehenUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AdminNotiz")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("AnzahlBegleitpersonen")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Bemerkung")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("DatenschutzAkzeptiertUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<DateTime?>("EmailBestaetigtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ErstelltUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("GeaendertUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Graduierung")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Nachname")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NeueEmail")
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<byte[]>("NeueEmailTokenHash")
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<int>("Quelle")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReserviertBisUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StatusGrund")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("TokenErstelltUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<int>("VeranstaltungId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Verein")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Vorname")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NeueEmailTokenHash")
+                        .IsUnique()
+                        .HasFilter("[NeueEmailTokenHash] IS NOT NULL");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("VeranstaltungId", "Email")
+                        .IsUnique();
+
+                    b.ToTable("Anmeldungen", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.AnmeldungEreignis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Akteur")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AkteurUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("AnmeldungId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Art")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DetailsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ZeitpunktUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnmeldungId", "ZeitpunktUtc");
+
+                    b.ToTable("AnmeldungEreignisse", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.AnmeldungInfoEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AbgemeldetUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("AbmeldeTokenHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<int>("AnmeldungId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AbmeldeTokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("AnmeldungId", "Email")
+                        .IsUnique();
+
+                    b.ToTable("AnmeldungInfoEmails", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.AnmeldungTag", b =>
+                {
+                    b.Property<int>("AnmeldungId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VeranstaltungsTagId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AnmeldungId", "VeranstaltungsTagId");
+
+                    b.HasIndex("VeranstaltungsTagId");
+
+                    b.ToTable("AnmeldungTage", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.BenachrichtigungEmpfaenger", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AbgemeldetUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("AbmeldeTokenHash")
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<DateTime>("BenachrichtigtBisUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<int>("Ereignisse")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ErstelltUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HinzugefuegtVon")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Modus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("VeranstaltungId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AbmeldeTokenHash")
+                        .IsUnique()
+                        .HasFilter("[AbmeldeTokenHash] IS NOT NULL");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VeranstaltungId", "Email")
+                        .IsUnique()
+                        .HasFilter("[Email] IS NOT NULL");
+
+                    b.HasIndex("VeranstaltungId", "UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("BenachrichtigungEmpfaenger", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BenachrichtigungEmpfaenger_UserIdOderEmail", "(CASE WHEN [UserId] IS NULL THEN 0 ELSE 1 END) + (CASE WHEN [Email] IS NULL THEN 0 ELSE 1 END) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AbteilungId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Adresse")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("AenderungenBis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("AnmeldungAb")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("AnmeldungBis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("BemerkungFeld")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Beschreibung")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BildId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("DoubleOptIn")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ErstelltUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErstelltVon")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("ErstmalsVeroeffentlichtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("GeaendertUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GeaendertVon")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("GraduierungFeld")
+                        .HasColumnType("int");
+
+                    b.Property<string>("KartenLink")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("KontaktEmail")
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<string>("KontaktName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Kurzbeschreibung")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("MaxBegleitpersonen")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxTeilnehmerVorgabe")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinTageBeiTeilanmeldung")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Ort")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Sichtbarkeit")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Teilnahmemodus")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TelefonFeld")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titel")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("VereinFeld")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("ZusammenfassungUhrzeit")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AbteilungId");
+
+                    b.HasIndex("BildId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Veranstaltungen", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Abgesagt")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeOnly>("Beginn")
+                        .HasColumnType("time");
+
+                    b.Property<DateOnly>("Datum")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("Ende")
+                        .HasColumnType("time");
+
+                    b.Property<int?>("MaxTeilnehmer")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("VeranstaltungId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeranstaltungId", "Datum")
+                        .IsUnique();
+
+                    b.ToTable("VeranstaltungsTage", (string)null);
+                });
+
             modelBuilder.Entity("BudoShurenWebsite.Models.Visit", b =>
                 {
                     b.Property<int>("ID")
@@ -1024,6 +1463,104 @@ namespace BudoShurenWebsite.Migrations
                     b.Navigation("DbImage");
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.Anmeldung", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", "Veranstaltung")
+                        .WithMany("Anmeldungen")
+                        .HasForeignKey("VeranstaltungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veranstaltung");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.AnmeldungEreignis", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Anmeldung", "Anmeldung")
+                        .WithMany("Ereignisse")
+                        .HasForeignKey("AnmeldungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Anmeldung");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.AnmeldungInfoEmail", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Anmeldung", "Anmeldung")
+                        .WithMany("InfoEmails")
+                        .HasForeignKey("AnmeldungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Anmeldung");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.AnmeldungTag", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Anmeldung", "Anmeldung")
+                        .WithMany("Tage")
+                        .HasForeignKey("AnmeldungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", "VeranstaltungsTag")
+                        .WithMany("AnmeldungTage")
+                        .HasForeignKey("VeranstaltungsTagId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Anmeldung");
+
+                    b.Navigation("VeranstaltungsTag");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.BenachrichtigungEmpfaenger", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", "Veranstaltung")
+                        .WithMany("BenachrichtigungEmpfaenger")
+                        .HasForeignKey("VeranstaltungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Veranstaltung");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Abteilung", "Abteilung")
+                        .WithMany()
+                        .HasForeignKey("AbteilungId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("BudoShurenWebsite.Models.DbImage", "Bild")
+                        .WithMany()
+                        .HasForeignKey("BildId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Abteilung");
+
+                    b.Navigation("Bild");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", "Veranstaltung")
+                        .WithMany("Tage")
+                        .HasForeignKey("VeranstaltungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veranstaltung");
+                });
+
             modelBuilder.Entity("BudoShurenWebsite.Models.WissenBeitrag", b =>
                 {
                     b.HasOne("BudoShurenWebsite.Models.WissenKategorie", "Kategorie")
@@ -1129,6 +1666,29 @@ namespace BudoShurenWebsite.Migrations
                     b.Navigation("GalerieEintrag");
 
                     b.Navigation("Neuigkeit");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.Anmeldung", b =>
+                {
+                    b.Navigation("Ereignisse");
+
+                    b.Navigation("InfoEmails");
+
+                    b.Navigation("Tage");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", b =>
+                {
+                    b.Navigation("Anmeldungen");
+
+                    b.Navigation("BenachrichtigungEmpfaenger");
+
+                    b.Navigation("Tage");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", b =>
+                {
+                    b.Navigation("AnmeldungTage");
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.WissenBeitrag", b =>
