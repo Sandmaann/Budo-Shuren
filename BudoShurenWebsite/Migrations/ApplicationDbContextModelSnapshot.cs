@@ -340,10 +340,17 @@ namespace BudoShurenWebsite.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("VeranstaltungsTagId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
                         .IsUnique();
+
+                    b.HasIndex("VeranstaltungsTagId")
+                        .IsUnique()
+                        .HasFilter("[VeranstaltungsTagId] IS NOT NULL");
 
                     b.ToTable("Appointments", (string)null);
                 });
@@ -1443,6 +1450,14 @@ namespace BudoShurenWebsite.Migrations
                         .IsRequired();
 
                     b.Navigation("Beitrag");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.AppointmentData", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", null)
+                        .WithMany()
+                        .HasForeignKey("VeranstaltungsTagId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.GalerieEintrag", b =>
