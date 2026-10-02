@@ -378,10 +378,16 @@ namespace BudoShurenWebsite.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("VorlaeufigSeitUtc")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
                         .IsUnique();
+
+                    b.HasIndex("VorlaeufigSeitUtc")
+                        .HasFilter("[VorlaeufigSeitUtc] IS NOT NULL");
 
                     b.ToTable("Images", (string)null);
                 });
