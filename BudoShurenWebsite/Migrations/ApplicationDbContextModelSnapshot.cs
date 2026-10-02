@@ -1091,7 +1091,7 @@ namespace BudoShurenWebsite.Migrations
                     b.Property<DateOnly>("Datum")
                         .HasColumnType("date");
 
-                    b.Property<TimeOnly>("Ende")
+                    b.Property<TimeOnly?>("Ende")
                         .HasColumnType("time");
 
                     b.Property<int?>("MaxTeilnehmer")
@@ -1106,8 +1106,7 @@ namespace BudoShurenWebsite.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("VeranstaltungId", "Datum")
-                        .IsUnique();
+                    b.HasIndex("VeranstaltungId", "Datum", "Beginn");
 
                     b.ToTable("VeranstaltungsTage", (string)null);
                 });
