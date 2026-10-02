@@ -924,13 +924,6 @@ namespace BudoShurenWebsite.Migrations
                     b.Property<int>("BemerkungFeld")
                         .HasColumnType("int");
 
-                    b.Property<string>("Beschreibung")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("BildId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("DoubleOptIn")
                         .HasColumnType("bit");
 
@@ -1022,12 +1015,70 @@ namespace BudoShurenWebsite.Migrations
 
                     b.HasIndex("AbteilungId");
 
-                    b.HasIndex("BildId");
-
                     b.HasIndex("Slug")
                         .IsUnique();
 
                     b.ToTable("Veranstaltungen", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungBild", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BildId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BlockId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Sortierung")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BildId");
+
+                    b.HasIndex("BlockId");
+
+                    b.ToTable("VeranstaltungBilder", (string)null);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungBlock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BildUnterschrift")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("BilderProReihe")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MarkdownInhalt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Sortierung")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Typ")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VeranstaltungId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeranstaltungId");
+
+                    b.ToTable("VeranstaltungBloecke", (string)null);
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungNachricht", b =>
@@ -1598,14 +1649,37 @@ namespace BudoShurenWebsite.Migrations
                         .HasForeignKey("AbteilungId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.Navigation("Abteilung");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungBild", b =>
+                {
                     b.HasOne("BudoShurenWebsite.Models.DbImage", "Bild")
                         .WithMany()
                         .HasForeignKey("BildId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.Navigation("Abteilung");
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungBlock", "Block")
+                        .WithMany("Bilder")
+                        .HasForeignKey("BlockId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Bild");
+
+                    b.Navigation("Block");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungBlock", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.Veranstaltungen.Veranstaltung", "Veranstaltung")
+                        .WithMany("Bloecke")
+                        .HasForeignKey("VeranstaltungId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veranstaltung");
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungNachricht", b =>
@@ -1752,7 +1826,14 @@ namespace BudoShurenWebsite.Migrations
 
                     b.Navigation("BenachrichtigungEmpfaenger");
 
+                    b.Navigation("Bloecke");
+
                     b.Navigation("Tage");
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungBlock", b =>
+                {
+                    b.Navigation("Bilder");
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.Veranstaltungen.VeranstaltungsTag", b =>
