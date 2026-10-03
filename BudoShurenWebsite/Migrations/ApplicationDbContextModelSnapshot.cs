@@ -355,6 +355,45 @@ namespace BudoShurenWebsite.Migrations
                     b.ToTable("Appointments", (string)null);
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.BildVariante", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Art")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BildId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Breite")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Daten")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<DateTime>("ErstelltUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Hoehe")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BildId", "Art")
+                        .IsUnique();
+
+                    b.ToTable("BildVarianten", (string)null);
+                });
+
             modelBuilder.Entity("BudoShurenWebsite.Models.DbImage", b =>
                 {
                     b.Property<int>("Id")
@@ -363,12 +402,18 @@ namespace BudoShurenWebsite.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("Breite")
+                        .HasColumnType("int");
+
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("Hoehe")
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("ImageData")
                         .IsRequired()
@@ -1561,6 +1606,15 @@ namespace BudoShurenWebsite.Migrations
                         .WithMany()
                         .HasForeignKey("VeranstaltungsTagId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.BildVariante", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Models.DbImage", null)
+                        .WithMany()
+                        .HasForeignKey("BildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.GalerieEintrag", b =>
