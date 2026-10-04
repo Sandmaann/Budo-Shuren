@@ -355,6 +355,39 @@ namespace BudoShurenWebsite.Migrations
                     b.ToTable("Appointments", (string)null);
                 });
 
+            modelBuilder.Entity("BudoShurenWebsite.Models.BearbeitungsEntwurf", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BenutzerId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Daten")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("GeaendertUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Schluessel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BenutzerId", "Schluessel")
+                        .IsUnique();
+
+                    b.ToTable("BearbeitungsEntwuerfe", (string)null);
+                });
+
             modelBuilder.Entity("BudoShurenWebsite.Models.BildVariante", b =>
                 {
                     b.Property<int>("Id")
@@ -1606,6 +1639,15 @@ namespace BudoShurenWebsite.Migrations
                         .WithMany()
                         .HasForeignKey("VeranstaltungsTagId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("BudoShurenWebsite.Models.BearbeitungsEntwurf", b =>
+                {
+                    b.HasOne("BudoShurenWebsite.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("BenutzerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BudoShurenWebsite.Models.BildVariante", b =>
