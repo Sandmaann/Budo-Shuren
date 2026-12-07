@@ -34,6 +34,8 @@ $MainDllName = "BudoShurenWebsite.dll"                     # WICHTIG: an dein Pr
 $MaintenanceFlag = Join-Path $TargetPath "maintenance.flag"  # MUSS mit ContentRootPath in Program.cs übereinstimmen
 $LogFile = Join-Path $TargetPath "deploy-log.txt"
 $AppOffline = Join-Path $TargetPath "app_offline.htm"         # Name ist vom ASP.NET Core Module vorgegeben
+# Gestaltete Wartungsseite aus dem Paket (dieselbe zeigt MaintenanceMiddleware.cs); fehlt sie, die schlichte unten
+$Wartungsseite = Join-Path $SourcePath "Wartungsseite.html"
 $AppOfflineHtml = @"
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -168,7 +170,12 @@ try {
 
     # 1b. App herunterfahren lassen und warten, bis die Haupt-DLL frei ist
     Write-Log "Lege app_offline.htm an, IIS fährt die App herunter..."
-    Set-Content -Path $AppOffline -Value $AppOfflineHtml -Encoding UTF8
+    if (Test-Path $Wartungsseite) {
+        Copy-Item -Path $Wartungsseite -Destination $AppOffline -Force
+    } else {
+        Write-Log "Wartungsseite.html fehlt im Paket, nehme die schlichte Ersatzseite." "WARN"
+        Set-Content -Path $AppOffline -Value $AppOfflineHtml -Encoding UTF8
+    }
     if (Test-Path $targetMainDll) {
         $frei = $false
         for ($i = 0; $i -lt 60; $i++) {
