@@ -87,20 +87,20 @@
                         <div class="rounded border border-amber-200 bg-amber-50 p-4 space-y-4">
                             <p class="font-ptsans text-xs font-bold text-amber-800">Seitenüberschrift (Headline)</p>
                             <p class="font-ptsans text-xs text-amber-700">
-                                Diese Texte erscheinen groß über dem Beitrag. Bitte <strong>korrekte Kanji (漢字)</strong> verwenden —
+                                Diese Texte erscheinen groß über dem Beitrag. Bitte <strong>korrekte Kanji (@Kanji.Schriftzeichen)</strong> verwenden —
                                 bei Unsicherheit einen Muttersprachler oder ein Wörterbuch zurate ziehen.
                             </p>
                             <div>
                                 <label class="font-ptsans mb-1 block text-xs font-bold">
                                     Kanji-Hauptzeichen
-                                    <span class="ml-1 font-normal text-gray-600">(wird sehr groß angezeigt, z. B. 知識)</span>
+                                    <span class="ml-1 font-normal text-gray-600">(wird sehr groß angezeigt, z. B. @Kanji.Wissen)</span>
                                 </label>
                                 <input type="text"
                                        @bind="_beitrag.HeadlineTitel"
                                        class="font-ptsans w-full rounded border border-amber-300 p-2 text-sm"
-                                       placeholder="知識" />
+                                       placeholder="@Kanji.Wissen" />
                                 <p class="font-ptsans mt-1 text-xs text-amber-700">
-                                    ⚠ Bitte nur korrekte Kanji (漢字) eintragen. Standard: 知識 (Wissen)
+                                    ⚠ Bitte nur korrekte Kanji (@Kanji.Schriftzeichen) eintragen. Standard: @Kanji.Wissen (Wissen)
                                 </p>
                             </div>
                             <div>
@@ -111,7 +111,7 @@
                                 <input type="text"
                                        @bind="_beitrag.HeadlineAnekdote"
                                        class="font-ptsans w-full rounded border border-amber-300 p-2 text-sm"
-                                       placeholder="z. B. 武道、居合道 ..." />
+                                       placeholder="@($"z. B. {Kanji.Budo}, {Kanji.Iaido} ...")" />
                                 <p class="font-ptsans mt-1 text-xs text-amber-700">
                                     ⚠ Bitte nur korrekte Kanji/Kana verwenden. Leer lassen = Kategoriename wird angezeigt.
                                 </p>

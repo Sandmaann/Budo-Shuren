@@ -1,4 +1,5 @@
 ﻿using BudoShurenWebsite.Data;
+using BudoShurenWebsite.Global;
 using BudoShurenWebsite.Models;
 using BudoShurenWebsite.Services.Mail;
 using Microsoft.AspNetCore.Hosting.Builder;
@@ -153,7 +154,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">
@@ -214,7 +215,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">
@@ -277,7 +278,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">
@@ -285,7 +286,7 @@ namespace BudoShurenWebsite.Services
             <p>für deine Abteilung hat sich ein neuer Benutzer an der Budo-Shuren-Dojo Webseite registriert.</p>
             <p>Bitte prüfe doch, ob der zu deinen Leuten gehört und aktiviere seinen Zugang im Mitgliederbereich der Webseite.</p>         
             <br>
-            <p>よろしくお願いします</p>
+            <p>" + Kanji.Grussformel + @"</p>
         </div>
         <div class=""footer"">
             <p>Hier geht's direkt zu <a href=""https://www.budo-shuren-dojo.de/"" style=""color: #000000;"">unserer Webseite</a>.</p>
@@ -335,7 +336,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">
@@ -400,7 +401,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">
@@ -460,7 +461,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">
@@ -519,7 +520,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">
@@ -578,7 +579,7 @@ namespace BudoShurenWebsite.Services
 <body>
     <div class=""container"">
         <div class=""header"">
-            <h1>武道修練道場</h1>
+            <h1>" + Kanji.Dojo + @"</h1>
             <h2>Budo Shuren Dojo</h2>
         </div>
         <div class=""content"">

@@ -1,3 +1,4 @@
+using BudoShurenWebsite.Global;
 using BudoShurenWebsite.Models.Veranstaltungen;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -229,7 +230,7 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
             "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head>" +
             "<body style=\"margin:0;padding:0;font-family:Arial,sans-serif;color:#000000;background-color:#ffffff;\">" +
             "<div style=\"max-width:600px;margin:0 auto;padding:20px;\">" +
-            "<div style=\"text-align:center;padding:10px 0;\"><h1 style=\"margin:0;\">武道修練道場</h1><h2 style=\"margin:4px 0 0;\">Budo Shuren Dojo</h2></div>" +
+            "<div style=\"text-align:center;padding:10px 0;\"><h1 style=\"margin:0;\">" + Kanji.Dojo + "</h1><h2 style=\"margin:4px 0 0;\">Budo Shuren Dojo</h2></div>" +
             $"<div style=\"padding:20px 0;line-height:1.5;\">{inhalt}<p>Mit freundlichen Grüßen<br>Dein Budo Shuren Dojo</p></div>" +
             "<div style=\"text-align:center;padding:10px 0;font-size:12px;\"><a href=\"https://www.budo-shuren-dojo.de/\" style=\"color:#000000;\">www.budo-shuren-dojo.de</a></div>" +
             "</div></body></html>";

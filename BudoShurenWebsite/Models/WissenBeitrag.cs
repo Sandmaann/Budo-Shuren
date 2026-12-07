@@ -1,3 +1,4 @@
+using BudoShurenWebsite.Global;
 using System.ComponentModel.DataAnnotations;
 
 namespace BudoShurenWebsite.Models
@@ -46,7 +47,7 @@ namespace BudoShurenWebsite.Models
         /// Großes Kanji / Zeichen das in der Headline groß angezeigt wird. Bitte korrektes Kanji verwenden.
         /// </summary>
         [MaxLength(20)]
-        public string HeadlineTitel { get; set; } = "知識";
+        public string HeadlineTitel { get; set; } = Kanji.Wissen;
 
         /// <summary>
         /// Kleiner Zusatztext unten rechts in der Headline (z. B. Stil, Zitat, Kategorie-Begriff auf Japanisch).

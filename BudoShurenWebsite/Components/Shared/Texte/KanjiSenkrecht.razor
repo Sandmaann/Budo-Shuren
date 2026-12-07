@@ -1,0 +1,19 @@
+@* Schreibt Schriftzeichen untereinander (Kacheln der Kampfkünste, Seitenleiste der Kopfzeile). Text aus Global/Kanji. *@
+@for (var i = 0; i < _zeichen.Length; i++)
+{
+    if (i > 0)
+    {
+        <br />
+    }
+    @_zeichen[i]
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    private string[] _zeichen = [];
+
+    protected override void OnParametersSet() =>
+        _zeichen = Text.EnumerateRunes().Select(r => r.ToString()).ToArray();
+}
