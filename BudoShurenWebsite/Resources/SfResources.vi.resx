@@ -2502,12 +2502,6 @@
   <data name="RichTextEditor_Changecase" xml:space="preserve">
     <value>Trường hợp thay đổi</value>
 </data>
-<data name="RichTextEditor_Uppercase" xml:space="preserve">
-    <value>CHỮ HOA</value>
-</data>
-<data name="RichTextEditor_Lowercase" xml:space="preserve">
-    <value>Chữ thường</value>
-</data>
 <data name="RichTextEditor_SentenceCase" xml:space="preserve">
     <value>Trường hợp câu</value>
 </data>
@@ -4463,9 +4457,6 @@
   </data>
   <data name="DocumentEditor_Heading6" xml:space="preserve">
     <value>Nhóm 6</value>
-  </data>
-  <data name="DocumentEditor_Heading6" xml:space="preserve">
-    <value>Nhóm 7</value>
   </data>
   <data name="DocumentEditor_Heading8" xml:space="preserve">
     <value>Nhóm 8</value>

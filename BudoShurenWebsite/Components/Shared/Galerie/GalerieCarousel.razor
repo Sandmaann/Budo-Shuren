@@ -36,8 +36,8 @@
                                         }
                                         <img class="mx-auto max-h-96 md:max-h-112"
                                              loading="lazy"
-                                             src="@GetImageUrl(eintrag?.DbImageId)"
-                                             alt="@eintrag?.Titel"
+                                             src="@GetImageUrl(eintrag.DbImageId)"
+                                             alt="@eintrag.Titel"
                                              @onload="eintrag.OnImageLoaded"
                                              @onerror="eintrag.OnImageError" />
 
@@ -45,7 +45,7 @@
                                         {
                                             <img class="mx-auto max-h-96 md:max-h-112"
                                                  src="/images/missingimage.jpg"
-                                                 alt="@eintrag?.Titel" />
+                                                 alt="@eintrag.Titel" />
                                         }
 
                                     </div>

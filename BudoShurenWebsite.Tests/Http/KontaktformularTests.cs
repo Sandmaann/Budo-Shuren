@@ -104,9 +104,9 @@ public class KontaktformularTests(SqlServerFixture datenbank) : DatenbankTest(da
 
         html.ShouldContain(Erfolg);
         var anAbteilung = app.Mails.Gesendet.Single(m => m.To.ToString() == "bujinkan@example.org");
-        anAbteilung.HtmlBody.ShouldNotContain("<img");
-        anAbteilung.HtmlBody.ShouldNotContain("<b>");
-        anAbteilung.HtmlBody.ShouldContain("Erste Zeile<br>&lt;img src=&quot;https://spam.example/x.png&quot;&gt; &amp; &lt;b&gt;fett&lt;/b&gt;");
+        anAbteilung.HtmlBody!.ShouldNotContain("<img");
+        anAbteilung.HtmlBody!.ShouldNotContain("<b>");
+        anAbteilung.HtmlBody!.ShouldContain("Erste Zeile<br>&lt;img src=&quot;https://spam.example/x.png&quot;&gt; &amp; &lt;b&gt;fett&lt;/b&gt;");
     }
 
     [DatenbankFact]
@@ -119,10 +119,10 @@ public class KontaktformularTests(SqlServerFixture datenbank) : DatenbankTest(da
         await AbschickenAsync(client, "Einmaliges Geheimwort Kirschbluete");
 
         var bestaetigung = app.Mails.Gesendet.Single(m => m.To.ToString() == Absender);
-        bestaetigung.HtmlBody.ShouldContain("Vielen Dank");
-        bestaetigung.HtmlBody.ShouldNotContain("Kirschbluete");
-        bestaetigung.HtmlBody.ShouldNotContain("[NACHRICHT]");
-        app.Mails.Gesendet.Single(m => m.To.ToString() == "bujinkan@example.org").HtmlBody.ShouldContain("Kirschbluete");
+        bestaetigung.HtmlBody!.ShouldContain("Vielen Dank");
+        bestaetigung.HtmlBody!.ShouldNotContain("Kirschbluete");
+        bestaetigung.HtmlBody!.ShouldNotContain("[NACHRICHT]");
+        app.Mails.Gesendet.Single(m => m.To.ToString() == "bujinkan@example.org").HtmlBody!.ShouldContain("Kirschbluete");
     }
 
     [DatenbankFact]
@@ -137,8 +137,8 @@ public class KontaktformularTests(SqlServerFixture datenbank) : DatenbankTest(da
         html.ShouldContain(Erfolg);
         var mail = app.Mails.Gesendet.ShouldHaveSingleItem();
         mail.To.ToString().ShouldBe("bujinkan@example.org");
-        mail.HtmlBody.ShouldContain("mailto:a&quot;&gt;&lt;b&gt;@example.org");
-        mail.HtmlBody.ShouldNotContain("<b>");
+        mail.HtmlBody!.ShouldContain("mailto:a&quot;&gt;&lt;b&gt;@example.org");
+        mail.HtmlBody!.ShouldNotContain("<b>");
 
         var eintrag = await EinzigerEintragAsync();
         eintrag.Status.ShouldBe(KontaktAnfrageStatus.Zugestellt);

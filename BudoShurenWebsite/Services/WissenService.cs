@@ -139,10 +139,10 @@ namespace BudoShurenWebsite.Services
         {
             var query = _context.WissenBeitraege
                 .Include(b => b.Kategorie)
-                .ThenInclude(k => k.Abteilung)
+                .ThenInclude(k => k!.Abteilung)
                 .Where(b =>
                 b.AbteilungLink &&
-                b.Kategorie.Abteilung.Name == abteilung)
+                b.Kategorie!.Abteilung!.Name == abteilung)
                 .AsNoTracking()
                 .OrderBy(b => b.SortOrder)
                 .AsQueryable();
@@ -192,7 +192,7 @@ namespace BudoShurenWebsite.Services
                 {
                     try
                     {
-                        await _imageService.RemoveImageAsync(block.BildId.Value);
+                        await _imageService.RemoveImageAsync(block.BildId!.Value);
                     }
                     catch (Exception ex)
                     {
@@ -242,7 +242,7 @@ namespace BudoShurenWebsite.Services
                 {
                     try
                     {
-                        await _imageService.RemoveImageAsync(block.BildId.Value);
+                        await _imageService.RemoveImageAsync(block.BildId!.Value);
                     }
                     catch (Exception ex)
                     {
