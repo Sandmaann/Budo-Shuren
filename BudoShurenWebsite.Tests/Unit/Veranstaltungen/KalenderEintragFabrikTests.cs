@@ -13,14 +13,17 @@ public class KalenderEintragFabrikTests
     private static Veranstaltung Veranstaltung(
         VeranstaltungStatus status = VeranstaltungStatus.Veroeffentlicht,
         VeranstaltungSichtbarkeit sichtbarkeit = VeranstaltungSichtbarkeit.Oeffentlich,
-        bool warVeroeffentlicht = true) => new()
+        bool warVeroeffentlicht = true,
+        bool imKalender = true) => new()
     {
         Titel = "Herbstseminar",
         Slug = "herbstseminar",
         Ort = "Dojo",
         Status = status,
         Sichtbarkeit = sichtbarkeit,
-        ErstmalsVeroeffentlichtUtc = warVeroeffentlicht && status != VeranstaltungStatus.Entwurf ? Jetzt : null
+        ErstmalsVeroeffentlichtUtc = warVeroeffentlicht && status != VeranstaltungStatus.Entwurf ? Jetzt : null,
+        AbgesagtUtc = status == VeranstaltungStatus.Abgesagt ? Jetzt : null,
+        ImKalender = imKalender
     };
 
     private static VeranstaltungsTag Tag(bool abgesagt = false, string? titel = null) => new()
@@ -36,12 +39,37 @@ public class KalenderEintragFabrikTests
     [Theory]
     [InlineData(VeranstaltungStatus.Entwurf, false)]
     [InlineData(VeranstaltungStatus.Veroeffentlicht, true)]
-    [InlineData(VeranstaltungStatus.Abgesagt, false)]
-    [InlineData(VeranstaltungStatus.Abgeschlossen, true)] // bleibt als Rückblick stehen
+    [InlineData(VeranstaltungStatus.Abgesagt, true)]       // nur wenn beim Absagen gewählt; sonst ist ImKalender aus
+    [InlineData(VeranstaltungStatus.Abgeschlossen, true)]  // bleibt als Rückblick stehen
     [InlineData(VeranstaltungStatus.Archiviert, true)]
     public void Nur_veroeffentlichte_und_vergangene_Veranstaltungen_stehen_im_Kalender(VeranstaltungStatus status, bool erwartet)
     {
         KalenderEintragFabrik.GehoertInDenKalender(Veranstaltung(status), Tag()).ShouldBe(erwartet);
+    }
+
+    [Theory]
+    [InlineData(VeranstaltungStatus.Veroeffentlicht)]
+    [InlineData(VeranstaltungStatus.Abgesagt)]
+    [InlineData(VeranstaltungStatus.Abgeschlossen)]
+    [InlineData(VeranstaltungStatus.Archiviert)]
+    public void Aus_dem_Kalender_genommene_Veranstaltungen_stehen_in_keinem_Status_drin(VeranstaltungStatus status)
+    {
+        KalenderEintragFabrik.GehoertInDenKalender(Veranstaltung(status, imKalender: false), Tag()).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Abgesagte_Veranstaltung_ist_im_Titel_markiert()
+    {
+        var abgesagt = Veranstaltung(VeranstaltungStatus.Abgesagt);
+        var eintrag = new AppointmentData();
+
+        KalenderEintragFabrik.Uebernehmen(eintrag, abgesagt, Tag(titel: "Tag 1"), Jetzt);
+        eintrag.Subject.ShouldBe("Abgesagt: Herbstseminar – Tag 1");
+
+        // Auch nach dem Archivieren: maßgeblich ist der Zeitpunkt der Absage, nicht der Status
+        abgesagt.Status = VeranstaltungStatus.Archiviert;
+        KalenderEintragFabrik.Uebernehmen(eintrag, abgesagt, Tag(), Jetzt);
+        eintrag.Subject.ShouldBe("Abgesagt: Herbstseminar");
     }
 
     [Theory]

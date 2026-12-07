@@ -7,7 +7,7 @@ namespace BudoShurenWebsite.Tests.Unit.Veranstaltungen;
 public class NachrichtVorlagenTests
 {
     private static VeranstaltungUebersicht Uebersicht(string? ort, params TagBelegung[] tage) =>
-        new(1, "Herbstseminar", "herbstseminar", VeranstaltungStatus.Veroeffentlicht, VeranstaltungSichtbarkeit.Oeffentlich,
+        new(1, "Herbstseminar", "herbstseminar", VeranstaltungStatus.Veroeffentlicht, VeranstaltungSichtbarkeit.Oeffentlich, true,
             Teilnahmemodus.NurGesamt, null, ort,
             new AnmeldeFormularEinstellungen(Teilnahmemodus.NurGesamt, 1, 2, FormularFeldModus.Optional, FormularFeldModus.Optional,
                 FormularFeldModus.Optional, FormularFeldModus.Optional),

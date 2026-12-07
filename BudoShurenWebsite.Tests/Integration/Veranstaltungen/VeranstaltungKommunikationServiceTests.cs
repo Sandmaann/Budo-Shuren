@@ -203,16 +203,32 @@ public class VeranstaltungKommunikationServiceTests(SqlServerFixture datenbank) 
         await AnmeldungAsync("max@example.org", infoEmails: "begleitung@example.org");
         await AnmeldungAsync("weg@example.org", AnmeldungStatus.Storniert);
 
-        (await Service.AbsagenAsync(_v.Id, null, Basis, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        (await Service.AbsagenAsync(_v.Id, null, imKalenderLassen: false, Basis, _admin, Abbruch)).Fehler.ShouldBeEmpty();
 
-        (await MitKontextAsync(k => k.Veranstaltungen.SingleAsync(Abbruch))).Status.ShouldBe(VeranstaltungStatus.Abgesagt);
+        var v = await MitKontextAsync(k => k.Veranstaltungen.SingleAsync(Abbruch));
+        v.Status.ShouldBe(VeranstaltungStatus.Abgesagt);
+        v.AbgesagtUtc.ShouldBe(Start.UtcDateTime);
+        v.ImKalender.ShouldBeFalse();
         (await MitKontextAsync(k => k.Appointments.CountAsync(Abbruch))).ShouldBe(0);
         var mails = await MailsAsync();
         mails.Select(m => m.An).ShouldBe(["max@example.org", "begleitung@example.org"], ignoreOrder: true);
         mails.ShouldAllBe(m => m.Betreff == "Abgesagt: Herbstseminar");
         (await Service.NachrichtenAsync(_v.Id, _admin, Abbruch)).ShouldHaveSingleItem().Art.ShouldBe(NachrichtArt.VeranstaltungAbgesagt);
 
-        (await Service.AbsagenAsync(_v.Id, null, Basis, _admin, Abbruch)).Erfolgreich.ShouldBeFalse("schon abgesagt");
+        (await Service.AbsagenAsync(_v.Id, null, imKalenderLassen: false, Basis, _admin, Abbruch)).Erfolgreich.ShouldBeFalse("schon abgesagt");
+    }
+
+    [DatenbankFact]
+    public async Task Abgesagte_Veranstaltung_kann_markiert_im_Kalender_bleiben()
+    {
+        (await Service.TagAbsagenAsync(_v.Id, _sonntag, null, Basis, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+
+        (await Service.AbsagenAsync(_v.Id, null, imKalenderLassen: true, Basis, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+
+        (await MitKontextAsync(k => k.Veranstaltungen.SingleAsync(Abbruch))).ImKalender.ShouldBeTrue();
+        var eintrag = (await MitKontextAsync(k => k.Appointments.ToListAsync(Abbruch))).ShouldHaveSingleItem("der vorher abgesagte Termin bleibt draußen");
+        eintrag.VeranstaltungsTagId.ShouldBe(_samstag);
+        eintrag.Subject.ShouldBe("Abgesagt: Herbstseminar");
     }
 
     [DatenbankFact]

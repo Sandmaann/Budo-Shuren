@@ -17,7 +17,7 @@ namespace BudoShurenWebsite.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1035,6 +1035,9 @@ namespace BudoShurenWebsite.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("AbgesagtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("AbteilungId")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
@@ -1078,6 +1081,9 @@ namespace BudoShurenWebsite.Migrations
 
                     b.Property<int>("GraduierungFeld")
                         .HasColumnType("int");
+
+                    b.Property<bool>("ImKalender")
+                        .HasColumnType("bit");
 
                     b.Property<string>("KartenLink")
                         .HasMaxLength(500)
