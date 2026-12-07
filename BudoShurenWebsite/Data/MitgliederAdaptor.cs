@@ -55,7 +55,7 @@ namespace BudoShurenWebsite.Data
                         // Nutze den lokalen Context um Rollen zu laden
                         var roles = await context.UserRoles
                             .Where(ur => ur.UserId == user.Id)
-                            .Join(context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name)
+                            .Join(context.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!) // Rollen haben immer einen Namen (Global/Roles.cs)
                             .ToListAsync();
 
                         // Filter-Logik

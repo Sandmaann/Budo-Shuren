@@ -83,6 +83,9 @@ namespace BudoShurenWebsite.Services
         /// <summary>Speichert den Besuch. Braucht keinen HttpContext und darf im Hintergrund laufen.</summary>
         public async Task BesuchSpeichernAsync(string? visitorId, string pageName)
         {
+            if (string.IsNullOrEmpty(visitorId))
+                return;
+
             try
             {
                 // Normalize the pageName

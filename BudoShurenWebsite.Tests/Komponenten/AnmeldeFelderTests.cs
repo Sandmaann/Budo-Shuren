@@ -57,7 +57,7 @@ public class AnmeldeFelderTests : BunitContext
     [Fact]
     public void Alle_auswaehlen_nur_bei_mehreren_waehlbaren_Terminen()
     {
-        Felder(Termine).Find("#formular-alle-termine").GetAttribute("onclick").ShouldContain("dispatchEvent(new Event('change'");
+        Felder(Termine).Find("#formular-alle-termine").GetAttribute("onclick")!.ShouldContain("dispatchEvent(new Event('change'");
         Felder([Termine[1], Termine[2]]).FindAll("#formular-alle-termine").ShouldBeEmpty("nur ein Termin ist wählbar");
     }
 
