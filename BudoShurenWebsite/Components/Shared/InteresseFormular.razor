@@ -168,7 +168,7 @@
     public EventCallback<bool> OnSend { get; set; }
 
     [SupplyParameterFromForm]
-    private InputModel Input { get; set; } = new();
+    private InputModel Input { get; set; } = default!;
 
     /// <summary>Nur beim statischen Rendern gesetzt.</summary>
     [CascadingParameter]
@@ -179,6 +179,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Input ??= new();
         await base.OnInitializedAsync();
 
         // Ein abgeschicktes Formular bringt seinen Zeitstempel mit. Fehlt er dort, gilt die Nachricht als zu schnell abgeschickt.

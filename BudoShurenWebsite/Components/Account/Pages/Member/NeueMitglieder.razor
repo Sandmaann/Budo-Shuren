@@ -84,7 +84,7 @@
                             <SfDropDownList ID="Abteilung" TValue="string" TItem="string"
                                             Placeholder="Abteilung"
                                             FloatLabelType="FloatLabelType.Always"
-                                            DataSource="@AbteilungenText" @bind-Value="@((context as UserWithRoles).Abteilung)">
+                                            DataSource="@AbteilungenText" @bind-Value="@(((UserWithRoles)context).Abteilung)">
                                 <DropDownListFieldSettings Value="Abteilung"></DropDownListFieldSettings>
                             </SfDropDownList>
                         </EditTemplate>
@@ -94,7 +94,7 @@
                             <SfDropDownList ID="Rolle" TValue="string" TItem="string" Enabled="@AllowRoles"
                                             Placeholder="Rolle"
                                             FloatLabelType="FloatLabelType.Always"
-                                            DataSource="@Rollen" @bind-Value="@((context as UserWithRoles).Rolle)">
+                                            DataSource="@Rollen" @bind-Value="@(((UserWithRoles)context).Rolle)">
                                 <DropDownListFieldSettings Value="Rolle"></DropDownListFieldSettings>
                             </SfDropDownList>
                         </EditTemplate>
@@ -238,14 +238,17 @@
 
                 await UserManager.DeleteAsync(user);
 
-                try
+                if (!string.IsNullOrEmpty(email))
                 {
-                    await EmailSender.SendAccountDeclinedInfoAsync(user, email);
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError(ex, "Fehler beim Versenden der Ablehnungs-E-Mail");
-                    errorMessage = "Der User wurde abgelehnt, es konnte jedoch keine E-Mail zur Information an ihn geschickt werden: " + ex.Message;
+                    try
+                    {
+                        await EmailSender.SendAccountDeclinedInfoAsync(user, email);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.LogError(ex, "Fehler beim Versenden der Ablehnungs-E-Mail");
+                        errorMessage = "Der User wurde abgelehnt, es konnte jedoch keine E-Mail zur Information an ihn geschickt werden: " + ex.Message;
+                    }
                 }
                 NavigationManager.NavigateTo(NavigationManager.Uri, true);
             }

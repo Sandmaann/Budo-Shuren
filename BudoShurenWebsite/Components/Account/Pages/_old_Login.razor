@@ -90,7 +90,7 @@
     private HttpContext HttpContext { get; set; } = default!;
 
     [SupplyParameterFromForm]
-    private InputModel Input { get; set; } = new();
+    private InputModel Input { get; set; } = default!;
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
@@ -99,6 +99,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Input ??= new();
         //Brauche ich erst, wenn ich die externe Anmeldung implementiere
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {

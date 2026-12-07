@@ -89,7 +89,7 @@
                               FirstDayOfWeek="1">
                     <EventTemplate>
                         @{
-                            var appointment = context as AppointmentData;
+                            var appointment = (AppointmentData)context;
                         }
                         <div class="template-wrap" style="background:@(appointment.Color)">
                             @if (appointment.IsAllDay)
@@ -120,7 +120,7 @@
                               MaxEventsPerRow="3">
                     <EventTemplate>
                         @{
-                            var appointment = context as AppointmentData;
+                            var appointment = (AppointmentData)context;
                         }
                         <div class="template-wrap" style="background:@(appointment.Color)">
                             @if (appointment.IsAllDay)
@@ -150,7 +150,7 @@
         <ScheduleTemplates>
             <EditorTemplate>
                 @{
-                    var appointment = context as AppointmentData;
+                    var appointment = (AppointmentData)context;
                 }
                 <div>
                     <SfTextBox Placeholder="Termin"
@@ -362,7 +362,7 @@
 </style>
 
 @code {
-    private SfSchedule<AppointmentData> scheduleObj;
+    private SfSchedule<AppointmentData> scheduleObj = default!;
 
     DateTime CurrentDate = DateTime.Today;
     private bool IsLoading { get; set; } = false;
@@ -521,7 +521,7 @@
                 if (Abteilung == "Alle")
                     abteilung = string.Empty;
                 else
-                    abteilung = Abteilung;
+                    abteilung = Abteilung ?? string.Empty;
 
                 AppointmentData eventData = new AppointmentData
                     {

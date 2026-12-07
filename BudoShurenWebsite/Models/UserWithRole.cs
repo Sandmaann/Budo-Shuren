@@ -5,7 +5,7 @@ namespace BudoShurenWebsite.Models
 {
     public class UserWithRoles
     {
-        public ApplicationUser User { get; set; }
+        public ApplicationUser User { get; set; } = default!;
 
         public string Vorname { get => User.Vorname; set => User.Vorname = value; }
         public string Name { get => User.Name; set => User.Name = value; }

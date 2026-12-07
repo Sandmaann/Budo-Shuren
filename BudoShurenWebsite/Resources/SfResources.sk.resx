@@ -2199,9 +2199,6 @@
   <data name="ImageEditor_FrameAmountTooltip" xml:space="preserve">
     <value>čiastka</value>
   </data>
-  <data name="ImageEditor_ResizeWidthText" xml:space="preserve">
-    <value>W</value>
-  </data>
   <data name="ImageEditor_ResizeHeightText" xml:space="preserve">
     <value>H</value>
   </data>

@@ -249,7 +249,7 @@
     public HttpContext? HttpContext { get; set; }
 
     [SupplyParameterFromForm(FormName = "anmeldung")]
-    private AnmeldeFormular? Formular { get; set; }
+    private AnmeldeFormular Formular { get; set; } = default!;
 
     private VeranstaltungAnzeige? _v;
     private IReadOnlyDictionary<string, string> _fehler = new Dictionary<string, string>();

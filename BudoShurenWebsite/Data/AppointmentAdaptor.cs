@@ -74,7 +74,7 @@ namespace BudoShurenWebsite.Data
             }
             if (dm.Where != null && dm.Where.Count > 0)
             {
-                DataSource = DataOperations.PerformFiltering(DataSource, dm.Where, dm.Where[0].Operator);
+                DataSource = DataOperations.PerformFiltering(DataSource, dm.Where, dm.Where[0].Operator!);
             }
             int count = DataSource.Count();
             if (dm.Skip != 0)
@@ -221,7 +221,7 @@ namespace BudoShurenWebsite.Data
                     }
                 }
             }
-            return base.BatchUpdateAsync(dataManager, changedRecords, addedRecords, deletedRecords, primaryColumnName, key, dropIndex);
+            return base.BatchUpdateAsync(dataManager, changedRecords!, addedRecords!, deletedRecords!, primaryColumnName, key, dropIndex);
         }
    
     }
