@@ -1,0 +1,14 @@
+# Hält die GitHub Actions in .github/workflows aktuell. Die Actions sind auf Commit-Hashes festgelegt (ein Tag wie
+# "v4" kann umgehängt werden, ein Hash nicht); Dependabot schlägt neue Versionen als Pull Request vor und passt Hash
+# und Versionskommentar an.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"

@@ -1,17 +1,48 @@
 ﻿# ===============================
 # Deployment Script mit appsettings-Merge (robustere Version, JSON-Sanitizer)
 # Zusatz:
-#  - Prüft, ob die Haupt-DLL in Verwendung ist (Abbruch, falls ja)
+#  - app_offline.htm: IIS (ASP.NET Core Module) fährt die App herunter und gibt die Dateien frei; die App muss
+#    vorher nicht von Hand gestoppt werden. Ist die Haupt-DLL nach 60 Sekunden noch gesperrt: Abbruch, alte Version
+#    läuft weiter.
 #  - Löscht vorhandene Haupt-DLL zuerst und kopiert sie als letzten Schritt
 #  - "Touch" der web.config um IIS-Recycle auszulösen
 #  - Wartungsmodus per maintenance.flag (wird von MaintenanceMiddleware.cs geprüft)
+#
+# Läuft ohne Rückfragen (auch im GitHub-Workflow .github/workflows/deploy.yml). Bei einem Fehler endet es mit
+# Exit-Code ungleich 0. Aufruf:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File DeployScript.ps1 -SourcePath <publish-Ordner> -TargetPath <IIS-Ordner>
 # ===============================
 
-$SourcePath = "\\<DEIN-BUILD-SERVER>\Deploy\BudoShurenWebsite"
-$TargetPath = "\\<DEIN-WEB-SERVER>\BudoShurenWebsite"
+param(
+    # Ordner mit der Ausgabe von "dotnet publish"
+    [Parameter(Mandatory = $true)] [string] $SourcePath,
+    # Ordner der Website auf dem Webserver (UNC-Pfad, kein verbundener Laufwerksbuchstabe)
+    [Parameter(Mandatory = $true)] [string] $TargetPath,
+    # Optional: Adresse, die nach dem Deploy mit 200 antworten muss (sonst Exit-Code 1)
+    [string] $PruefUrl
+)
+
+$ErrorActionPreference = "Stop"
+# Umlaute im Log des GitHub-Workflows
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+if (-not (Test-Path (Join-Path $SourcePath "BudoShurenWebsite.dll"))) {
+    throw "In '$SourcePath' liegt keine BudoShurenWebsite.dll – falscher Quellordner?"
+}
+
 $MainDllName = "BudoShurenWebsite.dll"                     # WICHTIG: an dein Projekt anpassen!
 $MaintenanceFlag = Join-Path $TargetPath "maintenance.flag"  # MUSS mit ContentRootPath in Program.cs übereinstimmen
 $LogFile = Join-Path $TargetPath "deploy-log.txt"
+$AppOffline = Join-Path $TargetPath "app_offline.htm"         # Name ist vom ASP.NET Core Module vorgegeben
+$AppOfflineHtml = @"
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budo Shuren Dojo – Wartung</title></head>
+<body style="font-family:sans-serif;text-align:center;padding:4rem 1rem">
+<h1>Wir sind gleich wieder da</h1>
+<p>Die Website wird gerade aktualisiert. Bitte in ein bis zwei Minuten neu laden.</p>
+</body></html>
+"@
 
 # --- Logging-Funktion ---
 function Write-Log {
@@ -129,24 +160,32 @@ try {
     $targetMainDll = Join-Path $TargetPath $MainDllName
     $sourceMainDll = Join-Path $SourcePath $MainDllName
 
-    if (Test-Path $targetMainDll) {
-        Write-Log "Check, ob die Haupt-DLL '$MainDllName' in Verwendung ist..."
-        if (Test-FileInUse -filePath $targetMainDll) {
-            Write-Log "Abbruch: Die Haupt-DLL '$MainDllName' ist aktuell in Verwendung. Deployment wird nicht durchgeführt." "ERROR"
-            Read-Host -Prompt "Drücke Enter zum Beenden"
-            return
-        }
-    }
-    else {
-        Write-Log "Hinweis: Haupt-DLL '$MainDllName' nicht im Zielverzeichnis gefunden; Fortfahren." "DEBUG"
-    }
-
     # 1. Wartungsmodus aktivieren
     # Diese Datei wird von BudoShurenWebsite/Middleware/MaintenanceMiddleware.cs geprüft
     # (Pfad: <ContentRootPath>\maintenance.flag == $TargetPath\maintenance.flag)
     Write-Log "Aktiviere Wartungsmodus..."
     New-Item -Path $MaintenanceFlag -ItemType File -Force | Out-Null
-    Start-Sleep -Seconds 2
+
+    # 1b. App herunterfahren lassen und warten, bis die Haupt-DLL frei ist
+    Write-Log "Lege app_offline.htm an, IIS fährt die App herunter..."
+    Set-Content -Path $AppOffline -Value $AppOfflineHtml -Encoding UTF8
+    if (Test-Path $targetMainDll) {
+        $frei = $false
+        for ($i = 0; $i -lt 60; $i++) {
+            if (-not (Test-FileInUse -filePath $targetMainDll)) { $frei = $true; break }
+            Start-Sleep -Seconds 1
+        }
+        if (-not $frei) {
+            # Noch nichts verändert: alte Version wieder freigeben
+            Remove-Item -Path $AppOffline -Force -ErrorAction SilentlyContinue
+            Remove-Item -Path $MaintenanceFlag -Force -ErrorAction SilentlyContinue
+            throw "Die Haupt-DLL '$MainDllName' ist nach 60 Sekunden noch in Verwendung. Nichts geändert, die alte Version läuft weiter."
+        }
+        Write-Log "Haupt-DLL ist frei (nach $i Sekunden)."
+    }
+    else {
+        Write-Log "Hinweis: Haupt-DLL '$MainDllName' nicht im Zielverzeichnis gefunden; Fortfahren." "DEBUG"
+    }
 
     # 2. Backup anlegen (mit einfacher Fortschrittsanzeige)
     $BackupRoot = Join-Path $TargetPath "Backup"
@@ -158,7 +197,8 @@ try {
     $normalizedBackupRoot = $BackupRoot.TrimEnd('\','/')
 
     $files = Get-ChildItem -Path $TargetPath -Recurse -File -Force -ErrorAction SilentlyContinue |
-             Where-Object { -not $_.FullName.StartsWith($normalizedBackupRoot, [System.StringComparison]::OrdinalIgnoreCase) }
+             Where-Object { -not $_.FullName.StartsWith($normalizedBackupRoot, [System.StringComparison]::OrdinalIgnoreCase) } |
+             Where-Object { $_.Name -notin @("app_offline.htm", "maintenance.flag") }
 
     $total = $files.Count
     $copied = 0
@@ -310,6 +350,10 @@ try {
         Remove-Item -Path $MaintenanceFlag -Force -ErrorAction SilentlyContinue
     }
 
+    # 8. app_offline.htm entfernen: IIS startet die neue Version beim nächsten Aufruf
+    Write-Log "Entferne app_offline.htm..."
+    Remove-Item -Path $AppOffline -Force
+
     Write-Log "=== Deployment erfolgreich abgeschlossen ==="
 }
 catch {
@@ -320,5 +364,29 @@ catch {
     if (Test-Path $MaintenanceFlag) {
         Write-Log "Wartungsmodus bleibt aktiv (zur Sicherheit)." "WARN"
     }
+    if (Test-Path $AppOffline) {
+        Write-Log "app_offline.htm bleibt liegen, die Website ist offline. Nach der Prüfung app_offline.htm und maintenance.flag löschen." "WARN"
+    }
     throw
+}
+
+# 9. Optional: Antwortet die Website? Nach dem Recycle startet die App neu (inkl. Migrationen), das dauert etwas.
+if ($PruefUrl) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    for ($i = 1; $i -le 12; $i++) {
+        try {
+            $antwort = Invoke-WebRequest -Uri $PruefUrl -UseBasicParsing -TimeoutSec 30
+            if ($antwort.StatusCode -eq 200) {
+                Write-Log "Website antwortet mit 200: $PruefUrl"
+                exit 0
+            }
+            Write-Log "Versuch ${i}: Status $($antwort.StatusCode)" "WARN"
+        }
+        catch {
+            Write-Log "Versuch ${i}: $($_.Exception.Message)" "WARN"
+        }
+        Start-Sleep -Seconds 10
+    }
+    Write-Log "Website antwortet nach 2 Minuten nicht mit 200: $PruefUrl" "ERROR"
+    exit 1
 }
