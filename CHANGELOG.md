@@ -4,7 +4,7 @@
 
 - „Passwort vergessen“ funktioniert wieder: Der Code aus dem Link in der Mail kam nicht im Formular an
 - Ein beschädigter Link zum Zurücksetzen führt auf die Seite „Link ungültig“ statt auf eine Fehlerseite
-- Sicherheitsupdate für ein Kryptografie-Paket (System.Security.Cryptography.Pkcs)
+- Sicherheitsupdate für die Bildverarbeitung (ImageSharp 3.2) und ein Kryptografie-Paket (System.Security.Cryptography.Pkcs)
 
 ## 2.2.0.1 – Oktober 2026: Nachtrag zum Kontaktformular
 

@@ -193,6 +193,16 @@ Fremde Actions sind auf Commit-Hashes festgelegt und brauchen Runner-Version 2.3
 
 Ohne GitHub geht es weiterhin von Hand: `dotnet publish -c Release -o <ordner>`, dann `powershell -ExecutionPolicy Bypass -File DeployScript.ps1 -SourcePath <ordner> -TargetPath <website-ordner>`.
 
+## ImageSharp-Lizenz
+
+Die Bildverarbeitung (SixLabors.ImageSharp) braucht ab Version 3.2 zum **Bauen** (Release) einen Lizenzschlüssel: `BudoShurenWebsite/sixlabors.lic`. Es ist eine kostenlose Community-Lizenz für den Verein, an die Assembly `BudoShurenWebsite` gebunden; so eine Lizenz darf laut Six Labors ins öffentliche Repository.
+
+- **Gültig bis 06.03.2028.** Erneuern lässt sie sich in den letzten 90 Tagen davor, also ab dem 07.12.2027.
+- **Läuft sie ab,** läuft die Website weiter (die Bibliothek prüft zur Laufzeit nichts). Es schlagen aber Release-Build, Tests und Deploy auf GitHub fehl, ein Deploy also, bevor er den Server anfasst. Debug-Builds zeigen nur eine Warnung.
+- **Vorwarnung:** Der Deploy-Workflow zeigt ab 90 Tagen vor Ablauf eine gelbe Warnung am Run.
+
+Erneuern: auf https://licensing.sixlabors.com/ mit derselben E-Mail-Adresse neu beantragen (Kind *NonProfit*, Assembly name `BudoShurenWebsite`). Die neue Datei unverändert über `BudoShurenWebsite/sixlabors.lic` legen, das Datum oben anpassen, per Pull Request nach `main`.
+
 ## Geplant
 
 **Als Nächstes**
