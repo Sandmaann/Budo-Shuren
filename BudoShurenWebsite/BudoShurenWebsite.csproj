@@ -37,7 +37,9 @@
 		<!-- Nur wegen Sicherheitslücken in 10.0.0 (CVE-2026-84008, CVE-2026-70162), das MailKit und SqlClient mitbringen.
 		     Entfernen, sobald beide mindestens 10.0.13 verlangen (dotnet nuget why … System.Security.Cryptography.Pkcs). -->
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
-		<PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+		<!-- Ab 3.2 braucht der Release-Build die Lizenzdatei sixlabors.lic in diesem Ordner (Community-Lizenz, darf ins Repo).
+		     Sie läuft ab: siehe README, Abschnitt "ImageSharp-Lizenz". Die laufende Website prüft sie nicht. -->
+		<PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
 		<PackageReference Include="Syncfusion.Blazor.DropDowns" Version="34.2.2" />
 		<PackageReference Include="Syncfusion.Blazor.Grid" Version="34.2.2" />
 		<PackageReference Include="Syncfusion.Blazor.Navigations" Version="34.2.2" />

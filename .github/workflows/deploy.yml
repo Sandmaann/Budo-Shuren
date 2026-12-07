@@ -56,6 +56,21 @@ jobs:
           "version=$version" >> $env:GITHUB_OUTPUT
           Write-Host "Version $version"
 
+      # Ohne gültige Lizenz bricht der Release-Build ab (die laufende Website prüft sie nicht). 90 Tage vorher kommt eine
+      # Warnung am Run: ab dann lässt sie sich erneuern, siehe README, Abschnitt "ImageSharp-Lizenz".
+      - name: ImageSharp-Lizenz prüfen
+        shell: pwsh
+        run: |
+          $datei = 'BudoShurenWebsite/sixlabors.lic'
+          if (-not (Test-Path $datei)) { Write-Host "::error title=ImageSharp-Lizenz fehlt::$datei fehlt, siehe README, Abschnitt ImageSharp-Lizenz."; exit 1 }
+          if ((Get-Content $datei -Raw) -notmatch 'ExpiryDateUtc=([^;]+)') { Write-Host "::warning title=ImageSharp-Lizenz::Kein Ablaufdatum in $datei gefunden."; exit 0 }
+          $ablauf = [DateTime]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)
+          $tage = [int][Math]::Floor(($ablauf - [DateTime]::UtcNow).TotalDays)
+          $datum = $ablauf.ToString('dd.MM.yyyy')
+          if ($tage -lt 0) { Write-Host "::error title=ImageSharp-Lizenz abgelaufen::Seit $datum. Neue Lizenz beantragen, siehe README, Abschnitt ImageSharp-Lizenz."; exit 1 }
+          if ($tage -lt 90) { Write-Host "::warning title=ImageSharp-Lizenz läuft ab::Am $datum (noch $tage Tage). Jetzt erneuern, siehe README, Abschnitt ImageSharp-Lizenz." }
+          else { Write-Host "ImageSharp-Lizenz gültig bis $datum (noch $tage Tage)" }
+
       - name: Publish
         run: dotnet publish BudoShurenWebsite/BudoShurenWebsite.csproj -c Release -o paket/app
 

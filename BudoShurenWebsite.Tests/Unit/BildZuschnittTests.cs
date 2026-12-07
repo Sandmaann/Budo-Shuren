@@ -63,8 +63,10 @@ public class BildZuschnittTests
         using var bild = new Image<Rgba32>(300, 200);
         if (ausrichtung is { } wert)
         {
-            bild.Metadata.ExifProfile = new ExifProfile();
-            bild.Metadata.ExifProfile.SetValue(ExifTag.Orientation, wert);
+            // Erst befüllen, dann zuweisen: ImageSharp lehnt ab 3.2 ein leeres Profil ab
+            var exif = new ExifProfile();
+            exif.SetValue(ExifTag.Orientation, wert);
+            bild.Metadata.ExifProfile = exif;
         }
         using var daten = new MemoryStream();
         bild.SaveAsJpeg(daten);
