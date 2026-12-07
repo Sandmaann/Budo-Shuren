@@ -4,8 +4,8 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<AssemblyVersion>2.2.0.1</AssemblyVersion>
-		<FileVersion>2.2.0.1</FileVersion>
+		<AssemblyVersion>2.2.0.2</AssemblyVersion>
+		<FileVersion>2.2.0.2</FileVersion>
 		<UserSecretsId>bea6118c-66c2-42c1-848d-1f3e8b7b3df8</UserSecretsId>
 	</PropertyGroup>
 
@@ -34,6 +34,9 @@
 		</PackageReference>
 		<PackageReference Include="NLog.Extensions.Logging" Version="6.2.0" />
 		<PackageReference Include="NLog.Web.AspNetCore" Version="6.2.0" />
+		<!-- Nur wegen Sicherheitslücken in 10.0.0 (CVE-2026-84008, CVE-2026-70162), das MailKit und SqlClient mitbringen.
+		     Entfernen, sobald beide mindestens 10.0.13 verlangen (dotnet nuget why … System.Security.Cryptography.Pkcs). -->
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
 		<PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
 		<PackageReference Include="Syncfusion.Blazor.DropDowns" Version="34.2.2" />
 		<PackageReference Include="Syncfusion.Blazor.Grid" Version="34.2.2" />
