@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.2.1.1 – Dezember 2026: Wartungsseite
+
+- Während eines Updates erscheint eine Wartungsseite im Stil der Website; sie lädt sich alle 30 Sekunden selbst neu
+
 ## 2.2.1.0 – Dezember 2026: Veranstaltungen im Kalender
 
 - Abgesagte Veranstaltungen tauchten nach dem Archivieren wieder im Kalender auf; das Update räumt solche Einträge auch auf
