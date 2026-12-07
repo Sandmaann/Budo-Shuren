@@ -1,0 +1,115 @@
+name: Deploy
+
+# Baut die Website und spielt sie über den Runner auf dem Astrum-Rechner auf den Webserver.
+# Auslöser: ein veröffentlichtes Release (Tag vX.Y.Z.W auf main) oder von Hand über "Run workflow" (nur main).
+# Einrichtung (Runner, Environment "production", Secret DEPLOY_TARGET): siehe README, Abschnitt "Deploy".
+#
+# Sicherheit: Das Repository ist öffentlich. Der Self-hosted Runner (Label "astrum") darf nur von diesem Workflow
+# benutzt werden, und dieser Workflow läuft nie für Pull Requests. Workflows aus Forks brauchen eine Freigabe
+# (Settings → Actions → General → "Require approval for all external contributors").
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nie zwei Deploys gleichzeitig, und ein laufender wird nicht abgebrochen
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # Zip an das Release hängen
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version prüfen
+        id: version
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $csproj = [xml](Get-Content BudoShurenWebsite/BudoShurenWebsite.csproj)
+          $version = @($csproj.Project.PropertyGroup.AssemblyVersion | Where-Object { $_ })[0]
+          if (-not $version) { throw "Keine AssemblyVersion in der .csproj gefunden" }
+          if ($env:TAG) {
+            if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+\.\d+)$') { throw "Tag '$env:TAG' hat nicht die Form vX.Y.Z.W" }
+            if ($Matches[1] -ne $version) { throw "Tag $env:TAG passt nicht zur AssemblyVersion $version in der .csproj" }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $version"
+
+      - name: Publish
+        run: dotnet publish BudoShurenWebsite/BudoShurenWebsite.csproj -c Release -o paket/app
+
+      - name: Deploy-Skript dazulegen
+        shell: pwsh
+        run: Copy-Item BudoShurenWebsite/DeployScript.ps1 paket/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: budoshuren
+          path: paket/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Zip an das Release hängen
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $zip = "BudoShurenWebsite-$env:VERSION.zip"
+          Compress-Archive -Path paket/app/* -DestinationPath $zip
+          gh release upload $env:TAG $zip --clobber
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, astrum]
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://www.budo-shuren-dojo.de/
+
+    steps:
+      - name: Paket holen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: budoshuren
+          path: ${{ runner.temp }}/budoshuren
+
+      # cmd statt PowerShell: läuft auch, wenn auf dem Rechner keine Skripte erlaubt sind (ExecutionPolicy)
+      - name: Deploy
+        shell: cmd
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_TARGET }}
+        run: |
+          if not defined DEPLOY_TARGET (
+            echo Secret DEPLOY_TARGET fehlt im Environment "production".
+            exit /b 1
+          )
+          powershell -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\budoshuren\DeployScript.ps1" -SourcePath "%RUNNER_TEMP%\budoshuren\app" -TargetPath "%DEPLOY_TARGET%" -PruefUrl "https://www.budo-shuren-dojo.de/"
+
+      - name: Aufräumen
+        if: always()
+        shell: cmd
+        run: if exist "%RUNNER_TEMP%\budoshuren" rmdir /s /q "%RUNNER_TEMP%\budoshuren"

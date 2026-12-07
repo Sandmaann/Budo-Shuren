@@ -149,11 +149,49 @@ Einfacher GitHub Flow:
 - **Merge** per *Squash and merge* (ein PR = ein Commit auf `main`, PR-Titel = Commit-Titel). Der Branch wird danach automatisch gelöscht.
 - **Releases** sind Tags auf `main`, keine Branches:
   1. Version in `BudoShurenWebsite/BudoShurenWebsite.csproj` (`AssemblyVersion`/`FileVersion`) im PR hochzählen und den Eintrag in [CHANGELOG.md](CHANGELOG.md) ergänzen.
-  2. Nach dem Merge taggen und pushen: `git tag -a v2.0.0.2 -m "Release 2.0.0.2"` und `git push origin v2.0.0.2`
-  3. Genau diesen Tag deployen (`DeployScript.ps1`).
-- **Hotfix** für die Live-Version: `fix/…` von `main`, PR, Merge, neuen Tag setzen und deployen.
+  2. Nach dem Merge auf GitHub ein Release anlegen: *Releases → Draft a new release*, neuer Tag `v2.0.0.2` auf `main`, *Publish release*.
+  3. Das Veröffentlichen startet den Deploy (siehe [Deploy](#deploy)).
+- **Hotfix** für die Live-Version: `fix/…` von `main`, PR, Merge, neues Release.
 
 Lokal nach dem Merge aufräumen: `git switch main`, `git pull` und `git fetch --prune`.
+
+## Deploy
+
+Der Workflow `.github/workflows/deploy.yml` startet bei jedem veröffentlichten Release. Von Hand geht es über *Actions → Deploy → Run workflow* (nur `main`). Er
+
+1. führt alle Tests aus (`tests.yml`),
+2. baut die Website auf einem GitHub-Rechner (`dotnet publish`) und prüft, dass der Tag zur `AssemblyVersion` passt. Bei einem Release hängt er die Zip an das Release, so lässt sich eine ältere Version von Hand wieder einspielen.
+3. Danach wartet er auf die Freigabe im Environment `production` und
+4. ruft auf dem Astrum-Rechner (Self-hosted Runner) `DeployScript.ps1` auf: Wartungsmodus, `app_offline.htm` (IIS fährt die App herunter, sie muss nicht von Hand gestoppt werden), Backup, `appsettings.json` mergen, Dateien kopieren, IIS-Recycle. Anschließend prüft er, ob die Website mit 200 antwortet.
+
+Schlägt etwas fehl, ist der Job rot. Das Log von `DeployScript.ps1` steht im Workflow und als `deploy-log.txt` im Website-Ordner. Bricht das Skript mittendrin ab, bleibt die Website zur Sicherheit offline: `app_offline.htm` und `maintenance.flag` im Website-Ordner löschen, wenn alles in Ordnung ist. Ist die App nach 60 Sekunden noch nicht heruntergefahren, bricht das Skript ab, bevor es etwas ändert, und die alte Version läuft weiter.
+
+Die Logs öffentlicher Repositories kann jeder lesen. Deshalb steht der Zielpfad als Secret im Environment, nicht im Workflow. GitHub schwärzt ihn in den Logs.
+
+### Einmalige Einrichtung
+
+**Auf GitHub** (Repository → Settings):
+
+1. *Actions → General → Fork pull request workflows*: **Require approval for all external contributors**. Wichtig, weil das Repository öffentlich ist: Sonst könnte ein fremder Pull Request seinen Code auf dem Astrum-Rechner ausführen. Auch nach der Freigabe laufen die Workflow-Dateien *aus dem Pull Request*: vor dem Freigeben die Änderungen unter `.github/` ansehen (kein `astrum`, kein `self-hosted`).
+2. *Environments → New environment* `production`:
+   - *Required reviewers*: sich selbst eintragen. Jeder Deploy wartet dann auf *Review deployments → Approve*.
+   - *Deployment branches and tags*: *Selected branches and tags*, dazu Branch `main` und Tag `v*`.
+   - *Environment secrets → Add secret* `DEPLOY_TARGET`: UNC-Pfad des Website-Ordners auf dem Webserver (`\\server\freigabe\ordner`).
+
+**Collaborators:** Wer Schreibrechte am Repository hat, kann einen Branch mit eigenem Workflow pushen, der auf dem Runner läuft, ohne Freigabe und unter dem Konto des Astrum-Benutzers (Zugriff auf das Netzlaufwerk des Webservers). Deshalb keine Collaborators mit Schreibrechten; Mitarbeit per Fork und Pull Request. Werden doch welche gebraucht: Repository in eine Organisation verschieben und den Runner dort über eine Runner-Gruppe einschränken.
+
+**Auf dem Astrum-Rechner** (keine Adminrechte nötig):
+
+1. Auf GitHub *Settings → Actions → Runners → New self-hosted runner*, Windows, x64. Die angezeigten Befehle in PowerShell ausführen, aber im eigenen Benutzerordner, z. B. `$HOME\runner\actions-runner-budoshuren`. Der Download-Befehl und der Token stehen auf der GitHub-Seite. Der Token gilt eine Stunde.
+2. Bei `config.cmd` (oder gleich mit Parametern: `.\config.cmd --url https://github.com/Sandmaann/Budo-Shuren --token <token> --name astrum-budoshuren --labels astrum --unattended`):
+   - Label: **`astrum`** (der Workflow sucht `self-hosted` + `astrum`)
+   - *Run as service?* **N** (geht ohne Adminrechte nicht)
+3. Starten: `run.cmd`. Das Fenster muss offen bleiben. Ein getrenntes RDP-Fenster ist kein Problem, eine Abmeldung beendet den Runner.
+4. Damit er nach der Anmeldung von selbst startet: Verknüpfung zu `run.cmd` in den Autostart-Ordner legen (`Win+R` → `shell:startup`).
+
+Fremde Actions sind auf Commit-Hashes festgelegt und brauchen Runner-Version 2.327.1 oder neuer (der Runner aktualisiert sich selbst); Dependabot (`.github/dependabot.yml`) schlägt monatlich neue Versionen vor. Der Runner läuft unter dem eigenen Konto und erreicht das Netzlaufwerk genauso wie beim Kopieren von Hand. Ist er beim Deploy nicht online, wartet der Job bis zu 24 Stunden. Für ein weiteres Projekt auf demselben Rechner: eigener Ordner, eigener Runner, z. B. `$HOME\runner\actions-runner-projektX`.
+
+Ohne GitHub geht es weiterhin von Hand: `dotnet publish -c Release -o <ordner>`, dann `powershell -ExecutionPolicy Bypass -File DeployScript.ps1 -SourcePath <ordner> -TargetPath <website-ordner>`.
 
 ## Geplant
 
