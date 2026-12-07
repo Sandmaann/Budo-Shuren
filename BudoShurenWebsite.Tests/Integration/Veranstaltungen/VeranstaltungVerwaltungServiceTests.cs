@@ -459,6 +459,43 @@ public class VeranstaltungVerwaltungServiceTests(SqlServerFixture datenbank) : D
     }
 
     [DatenbankFact]
+    public async Task Abgesagte_Veranstaltung_kommt_beim_Archivieren_nicht_zurueck_in_den_Kalender()
+    {
+        // Issue #10: das Archivieren gleicht den Kalender ab und hat die Einträge abgesagter Veranstaltungen wieder angelegt
+        var id = await AnlegenAsync(Eingabe());
+        (await Service.VeroeffentlichenAsync(id, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        var kommunikation = new VeranstaltungKommunikationService(new TestKontextFabrik(Datenbank),
+            new AnmeldungMailVersand(new EmailWarteschlange(_zeit, new EmailVersandSignal())), _zeit);
+        (await kommunikation.AbsagenAsync(id, null, imKalenderLassen: false, "https://test.example/", _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        (await KalenderAsync()).ShouldBeEmpty();
+
+        (await Service.ArchivierenAsync(id, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+
+        (await KalenderAsync()).ShouldBeEmpty();
+    }
+
+    [DatenbankFact]
+    public async Task Veranstaltung_laesst_sich_aus_dem_Kalender_nehmen_und_wieder_aufnehmen()
+    {
+        var id = await AnlegenAsync(Eingabe());
+        (await Service.ImKalenderSetzenAsync(id, false, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        (await Service.VeroeffentlichenAsync(id, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        (await KalenderAsync()).ShouldBeEmpty("schon im Entwurf herausgenommen");
+
+        (await Service.ImKalenderSetzenAsync(id, true, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        (await KalenderAsync()).Count.ShouldBe(2);
+
+        _zeit.Advance(TimeSpan.FromDays(60));
+        (await Service.ArchivierenAsync(id, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        (await Service.ImKalenderSetzenAsync(id, false, _admin, Abbruch)).Fehler.ShouldBeEmpty();
+        (await KalenderAsync()).ShouldBeEmpty("auch archiviert lässt sich der Rückblick entfernen");
+
+        var bujinkanLeiter = await BenutzerAnlegenAsync("bujinkan", Roles.Abteilungsleiter, abteilung: "Bujinkan");
+        var fremd = await AnlegenAsync(Eingabe("Aikido-Seminar", abteilung: "Aikido"));
+        (await Service.ImKalenderSetzenAsync(fremd, false, bujinkanLeiter, Abbruch)).Erfolgreich.ShouldBeFalse("fremde Abteilung");
+    }
+
+    [DatenbankFact]
     public async Task Liste_zaehlt_Teilnehmer_und_ungesehene_Aenderungen()
     {
         var id = await AnlegenAsync(Eingabe());

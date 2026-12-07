@@ -67,6 +67,9 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
 
         Task<VerwaltungsErgebnis> ArchivierenAsync(int id, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default);
 
+        /// <summary>Nimmt die Veranstaltung aus dem Kalender oder wieder hinein, in jedem Status (siehe KalenderEintragFabrik).</summary>
+        Task<VerwaltungsErgebnis> ImKalenderSetzenAsync(int id, bool imKalender, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default);
+
         Task<VerwaltungsErgebnis> LoeschenAsync(int id, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default);
 
         /// <summary>
@@ -367,6 +370,20 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
                 return VerwaltungsErgebnis.MitFehler("Die Veranstaltung läuft noch oder steht bevor und kann noch nicht archiviert werden.");
 
             v.Status = VeranstaltungStatus.Archiviert;
+            v.GeaendertVon = benutzer.UserId;
+            v.GeaendertUtc = JetztUtc;
+
+            return await SpeichernMitKalenderAsync(kontext, v, abbruch);
+        }
+
+        public async Task<VerwaltungsErgebnis> ImKalenderSetzenAsync(int id, bool imKalender, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default)
+        {
+            await using var kontext = await _dbFactory.CreateDbContextAsync(abbruch);
+            var (v, fehler) = await LadenFuerAktionAsync(kontext, id, benutzer, abbruch);
+            if (v is null)
+                return VerwaltungsErgebnis.MitFehler(fehler!);
+
+            v.ImKalender = imKalender;
             v.GeaendertVon = benutzer.UserId;
             v.GeaendertUtc = JetztUtc;
 

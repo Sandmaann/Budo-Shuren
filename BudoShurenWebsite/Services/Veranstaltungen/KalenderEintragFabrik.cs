@@ -13,14 +13,18 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
         public const string Ersteller = "Veranstaltungen";
         public const string AbteilungGesamtverein = "Verein";
 
+        public const string AbgesagtPraefix = "Abgesagt: ";
+
         /// <summary>
         /// Öffentliche Veranstaltungen stehen ab der Veröffentlichung im Kalender und bleiben danach als
-        /// Rückblick stehen (abgeschlossen, archiviert). Entwürfe, abgesagte Veranstaltungen und abgesagte Tage nicht,
-        /// ebenso wenig archivierte Entwürfe, die nie veröffentlicht waren.
+        /// Rückblick stehen (abgeschlossen, archiviert), solange der Organisator sie nicht herausnimmt (ImKalender).
+        /// Eine abgesagte Veranstaltung steht nur drin, wenn das beim Absagen so gewählt wurde; abgesagte Tage nie.
+        /// Entwürfe nicht, ebenso wenig archivierte Entwürfe, die nie veröffentlicht waren.
         /// </summary>
         public static bool GehoertInDenKalender(Veranstaltung veranstaltung, VeranstaltungsTag tag) =>
-            veranstaltung.Sichtbarkeit == VeranstaltungSichtbarkeit.Oeffentlich
-            && (veranstaltung.Status == VeranstaltungStatus.Veroeffentlicht
+            veranstaltung.ImKalender
+            && veranstaltung.Sichtbarkeit == VeranstaltungSichtbarkeit.Oeffentlich
+            && (veranstaltung.Status is VeranstaltungStatus.Veroeffentlicht or VeranstaltungStatus.Abgesagt // abgesagt wird nur Veröffentlichtes
                 || veranstaltung.Status is VeranstaltungStatus.Abgeschlossen or VeranstaltungStatus.Archiviert && veranstaltung.ErstmalsVeroeffentlichtUtc is not null)
             && !tag.Abgesagt;
 
@@ -29,7 +33,8 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
         public static void Uebernehmen(AppointmentData eintrag, Veranstaltung veranstaltung, VeranstaltungsTag tag, DateTime jetztOrtszeit)
         {
             eintrag.VeranstaltungsTagId = tag.Id;
-            eintrag.Subject = string.IsNullOrWhiteSpace(tag.Titel) ? veranstaltung.Titel : $"{veranstaltung.Titel} – {tag.Titel}";
+            eintrag.Subject = (veranstaltung.AbgesagtUtc is null ? "" : AbgesagtPraefix)
+                              + (string.IsNullOrWhiteSpace(tag.Titel) ? veranstaltung.Titel : $"{veranstaltung.Titel} – {tag.Titel}");
             eintrag.Location = veranstaltung.Ort ?? string.Empty;
             eintrag.StartTime = tag.Datum.ToDateTime(tag.Beginn);
             eintrag.EndTime = Ende(tag);
