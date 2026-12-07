@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.2.1.0 – Dezember 2026: Veranstaltungen im Kalender
+
+- Abgesagte Veranstaltungen tauchten nach dem Archivieren wieder im Kalender auf; das Update räumt solche Einträge auch auf
+- Beim Absagen einstellbar: Einträge entfernen (wie bisher) oder mit „Abgesagt:“ vor dem Titel im Kalender stehen lassen
+- In der Übersicht einer Veranstaltung lässt sie sich jederzeit aus dem Kalender nehmen und wieder aufnehmen
+
 ## 2.2.0.2 – Dezember 2026: Sicherheitsupdate
 
 - „Passwort vergessen“ funktioniert wieder: Der Code aus dem Link in der Mail kam nicht im Formular an

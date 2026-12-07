@@ -10,6 +10,7 @@
 
 @inject ITeilnehmerVerwaltungService TeilnehmerVerwaltung
 @inject IVeranstaltungKommunikationService Kommunikation
+@inject IVeranstaltungVerwaltungService Verwaltung
 @inject UserService UserService
 @inject IOptions<VeranstaltungenOptionen> Optionen
 @inject NavigationManager NavigationManager
@@ -47,6 +48,13 @@
                     {
                         <span> · nur per Link</span>
                     }
+                    else
+                    {
+                        @* Der Schalter gilt in jedem Status; ob wirklich Einträge entstehen, entscheidet KalenderEintragFabrik *@
+                        <span> · @(v.ImKalender ? "im Kalender" : "nicht im Kalender")</span>
+                        <button type="button" class="ml-1 text-xs text-gray-600 underline hover:text-black disabled:opacity-50" disabled="@_beschaeftigt"
+                                @onclick="() => ImKalenderSetzenAsync(!v.ImKalender)">@(v.ImKalender ? "herausnehmen" : "aufnehmen")</button>
+                    }
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <a href="@($"Account/Member/Veranstaltungen/Bearbeiten/{v.Id}")" class="@Knopf">Bearbeiten</a>
@@ -57,6 +65,11 @@
                     <a href="@($"Account/Member/Veranstaltungen/{v.Id}/teilnehmer.csv")" target="_blank" download class="@Knopf">Teilnehmerliste (CSV)</a>
                 </div>
             </div>
+
+            @if (ZeigeMeldung(MeldungOrt.Kalender))
+            {
+                @Meldungen
+            }
 
             <!-- Kennzahlen -->
             <div class="font-ptsans mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -129,9 +142,16 @@
                             : "Die ganze Veranstaltung absagen")
                     </p>
                     <p class="mt-1">
-                        Alle betroffenen Teilnehmer und ihre Info-Adressen bekommen eine E-Mail; der Kalendereintrag wird entfernt.
+                        Alle betroffenen Teilnehmer und ihre Info-Adressen bekommen eine E-Mail@(absage.TagId is null ? "" : "; der Kalendereintrag des Termins wird entfernt").
                         Das lässt sich nicht rückgängig machen.
                     </p>
+                    @if (absage.TagId is null && v.Sichtbarkeit == VeranstaltungSichtbarkeit.Oeffentlich)
+                    {
+                        <label class="mt-3 flex items-center gap-2">
+                            <input type="checkbox" @bind="absage.ImKalenderLassen" />
+                            Im Kalender als abgesagt stehen lassen (sonst werden die Einträge entfernt)
+                        </label>
+                    }
                     <label class="mb-1 mt-3 block text-xs font-bold" for="absage-text">Zusätzlicher Text für die Mail (optional, Markdown)</label>
                     <textarea id="absage-text" rows="3" class="w-full rounded border border-gray-300 p-2 text-sm" @bind="absage.Zusatz"></textarea>
                     <div class="mt-2 flex gap-2">
@@ -224,6 +244,7 @@
     {
         public int? TagId { get; } = tagId;
         public string? Zusatz { get; set; }
+        public bool ImKalenderLassen { get; set; }
     }
 
     private sealed record Vorlage(string Betreff, string Text);
@@ -253,7 +274,7 @@
     private MeldungOrt _meldungOrt;
 
     /// <summary>Wo eine Rückmeldung erscheint: bei der Aktion, die sie ausgelöst hat.</summary>
-    private enum MeldungOrt { ZuErledigen, Absage, Teilnehmer, Manuell }
+    private enum MeldungOrt { ZuErledigen, Absage, Teilnehmer, Manuell, Kalender }
 
     private bool ZeigeMeldung(MeldungOrt ort) => _meldungOrt == ort && _meldungen.Count > 0;
 
@@ -356,11 +377,16 @@
         var erfolg = absage.TagId is { } tagId
             ? await AusfuehrenAsync(() => Kommunikation.TagAbsagenAsync(Id, tagId, absage.Zusatz, NavigationManager.BaseUri, _benutzer!),
                 "Der Termin ist abgesagt; die Betroffenen werden informiert.", MeldungOrt.Absage)
-            : await AusfuehrenAsync(() => Kommunikation.AbsagenAsync(Id, absage.Zusatz, NavigationManager.BaseUri, _benutzer!),
+            : await AusfuehrenAsync(() => Kommunikation.AbsagenAsync(Id, absage.Zusatz, absage.ImKalenderLassen, NavigationManager.BaseUri, _benutzer!),
                 "Die Veranstaltung ist abgesagt; alle Angemeldeten werden informiert.", MeldungOrt.Absage);
         if (erfolg)
             _absage = null;
     }
+
+    private Task ImKalenderSetzenAsync(bool imKalender) =>
+        AusfuehrenAsync(() => Verwaltung.ImKalenderSetzenAsync(Id, imKalender, _benutzer!),
+            imKalender ? "Die Veranstaltung steht wieder im Kalender (sobald sie veröffentlicht ist)." : "Die Veranstaltung steht nicht mehr im Kalender.",
+            MeldungOrt.Kalender);
 
     private async Task ManuellAnmeldenAsync()
     {

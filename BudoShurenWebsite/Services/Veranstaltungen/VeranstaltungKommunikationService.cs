@@ -22,8 +22,9 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
         /// <summary>Sagt einen Tag ab (bleibt erhalten, zählt nicht mehr), entfernt ihn aus dem Kalender und informiert die Betroffenen.</summary>
         Task<VerwaltungsErgebnis> TagAbsagenAsync(int veranstaltungId, int tagId, string? zusatzMarkdown, string basisUrl, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default);
 
-        /// <summary>Sagt die ganze Veranstaltung ab, entfernt sie aus dem Kalender und informiert alle Angemeldeten.</summary>
-        Task<VerwaltungsErgebnis> AbsagenAsync(int veranstaltungId, string? zusatzMarkdown, string basisUrl, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default);
+        /// <summary>Sagt die ganze Veranstaltung ab und informiert alle Angemeldeten.</summary>
+        /// <param name="imKalenderLassen">Die Einträge bleiben im Kalender, mit "Abgesagt:" vor dem Titel; sonst werden sie entfernt.</param>
+        Task<VerwaltungsErgebnis> AbsagenAsync(int veranstaltungId, string? zusatzMarkdown, bool imKalenderLassen, string basisUrl, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default);
     }
 
     /// <summary>
@@ -162,7 +163,7 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
             return VerwaltungsErgebnis.Ok(tag.Id);
         }
 
-        public async Task<VerwaltungsErgebnis> AbsagenAsync(int veranstaltungId, string? zusatzMarkdown, string basisUrl, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default)
+        public async Task<VerwaltungsErgebnis> AbsagenAsync(int veranstaltungId, string? zusatzMarkdown, bool imKalenderLassen, string basisUrl, VerwaltungsBenutzer benutzer, CancellationToken abbruch = default)
         {
             if (zusatzMarkdown?.Length > MaxInhalt)
                 return VerwaltungsErgebnis.MitFehler("Der Text ist zu lang.");
@@ -180,6 +181,8 @@ namespace BudoShurenWebsite.Services.Veranstaltungen
 
             var jetzt = JetztUtc;
             v.Status = VeranstaltungStatus.Abgesagt;
+            v.AbgesagtUtc = jetzt;
+            v.ImKalender = imKalenderLassen;
             v.GeaendertVon = benutzer.UserId;
             v.GeaendertUtc = jetzt;
 

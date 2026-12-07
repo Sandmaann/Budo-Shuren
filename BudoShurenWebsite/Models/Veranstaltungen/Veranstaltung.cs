@@ -55,6 +55,15 @@ namespace BudoShurenWebsite.Models.Veranstaltungen
         /// <summary>Gesetzt bei der ersten Veröffentlichung; danach ist der Slug gesperrt.</summary>
         public DateTime? ErstmalsVeroeffentlichtUtc { get; set; }
 
+        /// <summary>
+        /// Schalter des Organisators: aus = kein Eintrag im Kalender, egal in welchem Status.
+        /// Beim Absagen wird er ausgeschaltet, außer die Absage soll im Kalender stehen bleiben.
+        /// </summary>
+        public bool ImKalender { get; set; } = true;
+
+        /// <summary>Wann die ganze Veranstaltung abgesagt wurde; bleibt auch nach dem Archivieren gesetzt.</summary>
+        public DateTime? AbgesagtUtc { get; set; }
+
         /// <summary>Ortszeit. Leer = Anmeldung ab Veröffentlichung möglich.</summary>
         public DateTime? AnmeldungAb { get; set; }
 
