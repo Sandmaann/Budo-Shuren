@@ -50,7 +50,8 @@ jobs:
           $version = @($csproj.Project.PropertyGroup.AssemblyVersion | Where-Object { $_ })[0]
           if (-not $version) { throw "Keine AssemblyVersion in der .csproj gefunden" }
           if ($env:TAG) {
-            if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+\.\d+)$') { throw "Tag '$env:TAG' hat nicht die Form vX.Y.Z.W" }
+            # -cnotmatch: klein "v", sonst lehnt die Schutzregel des Environments (v*) den Deploy erst am Ende ab
+            if ($env:TAG -cnotmatch '^v(\d+\.\d+\.\d+\.\d+)$') { throw "Tag '$env:TAG' hat nicht die Form vX.Y.Z.W (kleines v)" }
             if ($Matches[1] -ne $version) { throw "Tag $env:TAG passt nicht zur AssemblyVersion $version in der .csproj" }
           }
           "version=$version" >> $env:GITHUB_OUTPUT
