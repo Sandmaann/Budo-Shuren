@@ -12,6 +12,8 @@ Website for the Budo Shuren Dojo Augsburg: Blazor (.NET 10, Interactive Server r
 
 GitHub Flow, see "Branches & Releases" in `README.md`: `main` is the only long-lived branch. Work happens on `feature/…`, `fix/…` or `chore/…` branches off `main`, merged via PR (squash only; branches auto-delete). Releases are GitHub releases with a tag `vX.Y.Z.W` matching `AssemblyVersion` in the `.csproj` (the deploy workflow checks this) — no `develop`/`release` branches. Publishing a release runs `.github/workflows/deploy.yml`: tests, `dotnet publish` on a GitHub runner, approval in the `production` environment, then `DeployScript.ps1` on a self-hosted runner (label `astrum`) that has access to the web server's share. The repository is public: never use the self-hosted runner from a workflow that runs for pull requests, and keep the target path in the `DEPLOY_TARGET` secret, not in code (public logs). Commit messages and PR texts are German.
 
+Publishing goes through the maintainer's local tools: push with `git safepush` (same arguments as `git push`; plain `git push` is blocked), and run GitHub commands that create or change something (`gh pr create`, `gh pr merge`, `gh release create`, …) as `git later gh …`. Both may collect the action and run it later in a batch. A message that it was queued is success: do not retry or work around it, do not wait for CI, tell the user and stop there. If the next task builds on an unmerged branch, branch off that branch and rebase onto `origin/main` after the squash merge.
+
 ## Commands
 
 Run from `BudoShurenWebsite/BudoShurenWebsite/`:
