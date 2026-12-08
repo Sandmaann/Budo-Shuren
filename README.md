@@ -104,6 +104,22 @@ Die CLI liegt als `Tailwind/tailwindcss.exe` im (gitignorierten) Ordner neben de
 
 `wwwroot/budo-shuren.css` wird erzeugt und nicht von Hand bearbeitet. Neue Tailwind-Klassen in `.razor`-Dateien erscheinen erst, nachdem die CLI neu gebaut hat.
 
+### Schriften
+
+Die Schriften (PT Sans, Yuji Syuku, Material Symbols) liegen in `wwwroot/fonts/` und werden vom eigenen Server ausgeliefert, nicht von Google Fonts. Sie werden mit einem Skript einmalig von Google heruntergeladen. Aus `BudoShurenWebsite/`:
+
+```powershell
+./SchriftenLaden.ps1
+```
+
+Neu ausführen, wenn
+
+- ein neues Material-Icon gebraucht wird: vorher im Skript in `$Symbole` eintragen (die Schriftdatei enthält nur die aufgeführten Icons, sonst erscheint statt des Icons sein Name),
+- sich der Text von `Wartungsseite.html` ändert (dort sind nur die Zeichen der Seite eingebettet),
+- eine Schrift oder ein Schnitt dazukommt.
+
+`wwwroot/fonts/` und der Schriftblock in `Wartungsseite.html` werden erzeugt und nicht von Hand bearbeitet.
+
 ### Migrationen
 
 ```sh

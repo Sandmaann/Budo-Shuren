@@ -20,11 +20,14 @@ public class WartungsseiteTests : IDisposable
     [Fact]
     public void Seite_laedt_nichts_von_der_eigenen_Website_nach()
     {
-        // Während des Deploys läuft die App nicht: nur absolute Adressen (Schriften) oder data:-URIs
+        // Während des Deploys läuft die App nicht: nur data:-URIs. Auch nichts von fremden Servern (Google Fonts),
+        // die Schriften sind eingebettet (SchriftenLaden.ps1)
         var html = File.ReadAllText(Quelle);
         var verweise = Regex.Matches(html, """(?:src|href)="([^"]*)"\s*""").Select(m => m.Groups[1].Value);
 
-        verweise.Where(v => v.Length > 0 && !v.StartsWith("https://") && !v.StartsWith("data:")).ShouldBeEmpty();
+        verweise.Where(v => v.Length > 0 && !v.StartsWith("data:")).ShouldBeEmpty();
+        html.ShouldNotContain("url(http");
+        html.ShouldContain("font-family: 'Yuji Syuku'");
         html.ShouldContain("""<meta charset="utf-8">""");
     }
 
