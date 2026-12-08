@@ -22,6 +22,7 @@ jeweiligen Rechteinhaber, unter anderem:
 - Übrige NuGet-Pakete (u. a. ASP.NET Core, Entity Framework Core, NLog, MailKit, Markdig,
   SixLabors.ImageSharp, BetterStack.Logs.NLog): jeweilige Lizenz des Pakets.
 - Tailwind CSS: MIT-Lizenz.
-- Schriften über Google Fonts (PT Sans, Yuji Syuku, Material Symbols): jeweilige Lizenz
-  der Schrift.
+- Schriften in wwwroot/fonts und Wartungsseite.html (von Google Fonts, selbst gehostet):
+  PT Sans und Yuji Syuku unter der SIL Open Font License 1.1, Material Symbols unter der
+  Apache License 2.0.
 - Einzelne Bilder stammen von Dritten und werden unter deren Lizenz verwendet.
